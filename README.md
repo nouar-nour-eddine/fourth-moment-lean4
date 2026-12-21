@@ -1,3 +1,5 @@
+[![Lean build](https://github.com/nouar-nour-eddine/fourth-moment-lean4/actions/workflows/lean.yml/badge.svg)](https://github.com/nouar-nour-eddine/fourth-moment-lean4/actions/workflows/lean.yml)
+
 # Lean 4 Formalization of "The fourth moment of reduced residues in short intervals"
 
 Author: Nour Eddine Nouar
