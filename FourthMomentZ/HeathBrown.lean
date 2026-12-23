@@ -1,9 +1,10 @@
 import FourthMomentZ.DistinctFour
+import FourthMomentZ.Main
 import Mathlib.Tactic
 import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
-# Phase 2: `cayleyU` alignment with the paper's `U`, and `HeathBrownBound`
+# `cayleyU` alignment with the paper's `U`, and `HeathBrownBound`
 # derived from the cited Heath–Brown theorem (Section 5 of `fourth_moment.tex`)
 
 ## What the paper says (Section 5, `sec:four`)
@@ -33,12 +34,12 @@ upper bound only, in the form `N(B) ≪ B (log 2B)⁶` for `B ≥ 1` ("for bound
   surface: the surface equation factorises as
   `(x_i + x_j)·x_k·x_l + x_i·x_j·(x_k + x_l) = 0`, so if `x_i + x_j = 0` then
   `x_i·x_j·(x_k + x_l) = 0`; with no two coordinates zero this forces
-  `x_k + x_l = 0`, i.e. the point lies on one of the three lines. There is
-  no discrepancy between `Defs.lean` and the paper here; the `Defs.lean`
-  comment "complement of the nine lines" is accurate.
+  `x_k + x_l = 0`, i.e. the point lies on one of the three lines. So
+  `cayleyU` of `Defs.lean` is the paper's `U`, the complement of the nine lines,
+  as the comment on it in `Defs.lean` says.
 * `cayleyCountPrim B` is the paper's `N(B)` (primitive = gcd of the four
   coordinates is `1`; the paper does not spell this out in Section 5, and
-  this is the standard meaning, used consistently for both counts).
+  this is the standard meaning). Both counts are taken over the same box.
   `cayleyCountAll B` in `Defs.lean` is `N*(B)`; its box
   `|x_i| ≤ ⌊B⌋` is exactly `max |x_i| ≤ B` for integer `x`.
 * `HeathBrownPrimitiveBound` is the cited Heath–Brown upper bound in exactly
@@ -47,11 +48,11 @@ upper bound only, in the form `N(B) ≪ B (log 2B)⁶` for `B ≥ 1` ("for bound
   exact conditional gap**: it is Heath–Brown's theorem [HB] (D. R.
   Heath–Brown, *The density of rational points on Cayley's cubic surface*,
   Bonner Math. Schriften 360, Univ. Bonn, 2003; arXiv:math/0210333), it is
-  NOT proved in this file, and no such counting theorem is available in
-  Mathlib (v4.37.0-rc1). It is passed as a hypothesis argument, never as an
+  NOT proved in this file, and no theorem of Mathlib is used in its place.
+  It is passed as a hypothesis argument, never as an
   axiom, so `#print axioms` stays standard-only. The passage in the paper
   from `N(B) ≪ B (log B)⁶` (an asymptotic as `B → ∞`) to
-  `N(B) ≪ B (log 2B)⁶` for all `B ≥ 1` is legitimate as stated there: on any
+  `N(B) ≪ B (log 2B)⁶` for all `B ≥ 1` is justified as follows: on any
   bounded range `1 ≤ B ≤ B₀` the count `N(B)` is bounded while
   `B (log 2B)⁶ ≥ (log 2)⁶ > 0`, so enlarging `C` covers it; we take the
   resulting all-`B ≥ 1` form as the hypothesis, exactly as the paper uses it.
@@ -60,21 +61,25 @@ upper bound only, in the form `N(B) ≪ B (log 2B)⁶` for `B ≥ 1` ("for bound
   every `x ∈ U` is nonzero (the zero vector lies on the lines) and writes
   uniquely as `x = d·y` with `d = gcd(x) > 0` and `y` primitive; `U` is
   preserved under scaling by homogeneity, and `max |x_i| ≤ B` iff
-  `max |y_i| ≤ B/d`. The identity and the exponent bookkeeping are correct
-  as stated in the paper: summing `C·(B/d)·(log(2B/d))⁶ ≤ C·B·(log 2B)⁶/d`
+  `max |y_i| ≤ B/d`. The exponent of the logarithm is obtained as in the
+  paper: summing `C·(B/d)·(log(2B/d))⁶ ≤ C·B·(log 2B)⁶/d`
   over `d ≤ B` costs one harmonic factor `∑_{d≤B} 1/d ≪ log 2B`, giving
   exponent `6 + 1 = 7` in eq:HB. `HeathBrownBound_of_primitive` carries out
   this derivation, with the explicit constant `C·(1 + (log 2)⁻¹)`.
 * `thm_fractions_of_primitive` and `prop_D_of_primitive` compose the proved
-  tracks with this derivation, so the *only* remaining conditionality of
+  results with this derivation, so the *only* remaining conditionality of
   those downstream results is `HeathBrownPrimitiveBound` above.
+* `thm_main_of_primitive`, `cor_moments_of_primitive` and
+  `cor_R4_of_primitive` do the same for the main theorem and its two
+  corollaries (`Main.lean`); the second clause of `cor_R4_of_primitive`
+  keeps the hypothesis `MS04R2Asymptotic`.
 
-Honesty audit: no mismatch was found between the paper's Section 5,
-`Defs.lean`'s `cayleyU`/`cayleyCountAll`/`HeathBrownBound`, and the use made
-of [HB] — the alignment is a theorem (not a silent fix), the decomposition
-identity is exact, and the log-exponent `7 = 6 + 1` derivation is as the
-paper states. The single unproved input is the cited Heath–Brown bound
-itself, isolated as `HeathBrownPrimitiveBound`.
+Summary: `cayleyU_iff_paperU` identifies `cayleyU` of `Defs.lean` with the
+paper's `U`; `cayleyCountAll_eq_sum_prim` is the decomposition identity of
+Section 5, exactly; `HeathBrownBound_of_primitive` is the derivation of the
+log-exponent `7 = 6 + 1`, as the paper states it. The single unproved input
+of this derivation is the cited Heath–Brown bound itself, isolated as
+`HeathBrownPrimitiveBound`.
 -/
 
 open scoped BigOperators
@@ -98,9 +103,9 @@ def paperU (x : Fin 4 → ℤ) : Prop :=
 instance (x : Fin 4 → ℤ) : Decidable (paperU x) := by
   unfold paperU; infer_instance
 
-/-- Key factorisation step: on the surface, if `a + b = 0` and `a, b` are not
-both zero, then the complementary pair also sums to zero, since the surface
-equation is `(a + b)·c·d + a·b·(c + d) = 0`. -/
+/-- Key factorisation step: on the surface, if `a, b` are not both zero and
+`a + b = 0`, `c + d = 0` do not both hold, then `a + b ≠ 0`. The surface
+equation is `(a + b)·c·d + a·b·(c + d) = 0`, so `a + b = 0` would give `c + d = 0`. -/
 private lemma pair_sum_ne_zero_of_surface {a b c d : ℤ}
     (hE : b * c * d + a * c * d + a * b * d + a * b * c = 0)
     (h0 : ¬(a = 0 ∧ b = 0))
@@ -236,7 +241,7 @@ lemma cayleyGcd_smul (d : ℕ) (y : Fin 4 → ℤ) :
   simp only [Int.natAbs_mul, Int.natAbs_natCast]
   rw [← Nat.gcd_mul_left, ← Nat.gcd_mul_left, ← Nat.gcd_mul_left]
 
-/-- `U` is preserved under scaling by a nonzero integer (homogeneity). -/
+/-- `U` is preserved under scaling by a positive integer (homogeneity). -/
 lemma cayleyU_smul {d : ℕ} (hd : d ≠ 0) {y : Fin 4 → ℤ} (hy : cayleyU y) :
     cayleyU (fun i => (d : ℤ) * y i) := by
   have hd' : (d : ℤ) ≠ 0 := by exact_mod_cast hd
@@ -254,7 +259,7 @@ lemma cayleyU_smul {d : ℕ} (hd : d ≠ 0) {y : Fin 4 → ℤ} (hy : cayleyU y)
     have h : (d : ℤ) * (y i + y j) = 0 := by linear_combination hzero
     exact (mul_eq_zero.mp h).resolve_left hd'
 
-/-- If a nonzero integer multiple of `y` lies in `U`, so does `y`. -/
+/-- If a positive integer multiple of `y` lies in `U`, so does `y`. -/
 lemma cayleyU_of_smul {d : ℕ} (hd : d ≠ 0) {y : Fin 4 → ℤ}
     (h : cayleyU (fun i => (d : ℤ) * y i)) :
     cayleyU y := by
@@ -419,8 +424,10 @@ theorem cayleyCountAll_eq_sum_prim (B : ℝ) :
 in precisely the form the paper uses it (Section 5): `N(B) ≪ B (log 2B)⁶`
 for `B ≥ 1`, where `N(B) = cayleyCountPrim B`. This is an external theorem
 (D. R. Heath–Brown, *The density of rational points on Cayley's cubic
-surface*, 2003; arXiv:math/0210333); it is not proved here and is not
-available in Mathlib. Everything else in this file is derived from it. -/
+surface*, 2003; arXiv:math/0210333); it is not proved here, and no theorem
+of Mathlib is used in its place. It is the only hypothesis that this file
+introduces: `HeathBrownBound_of_primitive` and the theorems `…_of_primitive` after
+it take it as a hypothesis, and the other results of the file do not use it. -/
 def HeathBrownPrimitiveBound : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 1 ≤ B →
     (cayleyCountPrim B : ℝ) ≤ C * B * (Real.log (2 * B)) ^ 6
@@ -503,7 +510,7 @@ theorem HeathBrownBound_of_primitive
         mul_le_mul_of_nonneg_left (hharm.trans hkey) (by positivity)
     _ = C * (1 + (Real.log 2)⁻¹) * B * (Real.log (2 * B)) ^ 7 := by ring
 
-/-! ## Conditional corollaries: downstream tracks modulo [HB] only -/
+/-! ## Conditional corollaries: downstream results modulo [HB] only -/
 
 /-- `thm_fractions` (Section 5) conditional only on the cited Heath–Brown
 primitive bound. -/
@@ -522,12 +529,52 @@ theorem thm_fractions_of_primitive (hHB : HeathBrownPrimitiveBound) :
           C * B ^ (1 + ε) :=
   thm_fractions (HeathBrownBound_of_primitive hHB)
 
-/-- `prop_D` (Section 6) conditional only on the cited Heath–Brown
+/-- `prop_D` (Section 7) conditional only on the cited Heath–Brown
 primitive bound. -/
 theorem prop_D_of_primitive (hHB : HeathBrownPrimitiveBound) :
     ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
       ∀ (q h : ℕ) [NeZero q], 1 < q → Squarefree q → 2 ≤ h →
         T_D q h ≤ C * (h : ℝ) ^ (1 + ε) * (P q) ^ 176 :=
   prop_D (HeathBrownBound_of_primitive hHB)
+
+/-- `thm_main` (Theorem 1.1) conditional only on the cited Heath–Brown
+primitive bound. -/
+theorem thm_main_of_primitive (hHB : HeathBrownPrimitiveBound) :
+    (∀ q h : ℕ, 1 < q → 2 ≤ h →
+      V_moment 4 q h - 3 * (V_moment 2 q h) ^ 2 =
+        (h : ℝ) * (P q) ^ 3 + 7 * (P q) ^ 2 * C2 h q + 6 * P q * C3 h q + C4 h q) ∧
+    (∃ C : ℝ, 0 < C ∧ ∀ q h : ℕ, 1 < q → 2 ≤ h →
+      |C2 h q| ≤ C * (h : ℝ) * (1 + Real.log h) ^ 2) ∧
+    (∃ C : ℝ, 0 < C ∧ ∀ q h : ℕ, 1 < q → 2 ≤ h →
+      |C3 h q| ≤ C * (h : ℝ) * (1 + Real.log h) ^ 48) ∧
+    (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ q h : ℕ, 1 < q → 2 ≤ h →
+      |C4 h q| ≤ C * (h : ℝ) ^ (1 + ε)) ∧
+    (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ q h : ℕ, 1 < q → 2 ≤ h →
+      |V_moment 4 q h - 3 * (V_moment 2 q h) ^ 2| ≤
+        C * ((h : ℝ) * (P q) ^ 3 + (h : ℝ) ^ (1 + ε))) :=
+  thm_main (HeathBrownBound_of_primitive hHB)
+
+/-- `cor_moments` (Corollary 1.2) conditional only on the cited Heath–Brown
+primitive bound. -/
+theorem cor_moments_of_primitive (hHB : HeathBrownPrimitiveBound) :
+    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
+      ∀ q h : ℕ, 1 < q → 2 ≤ h →
+        |m_moment 4 q h - 3 * (m_moment 2 q h) ^ 2 / (q : ℝ)| ≤
+          C * ((Nat.totient q : ℝ) * (h : ℝ) +
+               (q : ℝ) * ((Nat.totient q : ℝ) / (q : ℝ)) ^ 4 * (h : ℝ) ^ (1 + ε)) :=
+  cor_moments (HeathBrownBound_of_primitive hHB)
+
+/-- `cor_R4` (Corollary 1.3) with the cited Heath–Brown primitive bound in
+place of `HeathBrownBound`; its second clause keeps the hypothesis
+`MS04R2Asymptotic`. -/
+theorem cor_R4_of_primitive (hHB : HeathBrownPrimitiveBound) :
+    (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ h : ℕ, 2 ≤ h →
+      |R_full 4 h - 3 * (R_full 2 h) ^ 2| ≤ C * (h : ℝ) ^ (1 + ε)) ∧
+    (MS04R2Asymptotic →
+      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ h : ℕ, 2 ≤ h →
+        |R_full 4 h - 3 * (-(h : ℝ) * Real.log h +
+          (2 - Real.eulerMascheroniConstant - Real.log (2 * Real.pi)) * (h : ℝ)) ^ 2| ≤
+          C * (h : ℝ) ^ ((3 : ℝ) / 2 + ε)) :=
+  cor_R4 (HeathBrownBound_of_primitive hHB)
 
 end FourthMomentZ

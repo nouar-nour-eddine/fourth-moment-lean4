@@ -4,26 +4,40 @@ import FourthMomentZ.Lattice
 import FourthMomentZ.ThreeFractions
 
 /-!
-# Worker 4 Track: Four Fractions with Distinct Denominators (Section 6 / \`sec:distinct\`)
+# Four Fractions with Distinct Denominators (Section 7 / `sec:distinct`)
 
 Contains the main analytic bound for distinct denominators:
-- \`prop_D\` (\label{prop:D})
+- `prop_D` (\label{prop:D})
 
-## Proof Roadmap (from \`fourth_moment.tex\`, lines 412–473)
-1. **Case I** (\`Γ(qvec)\` has a connected component of size ≥ 3):
-   - Sub-case I.1: \`Γ(qvec)\` connected → spanning tree + \`cor_box\` + \`lem_euler(iv)\` → \`T_I ≪ h (1 + log h) P^176\`.
-   - Sub-case I.2: component of size 3 → fix \`a_1 ≠ 0\`, apply \`cor_box\` to the 3-component + \`lem_euler(iv)\`.
-2. **Case II** (every component of \`Γ(qvec)\` has size ≤ 2):
-   - Partition indices into \`{1,2}, {3,4}\` with \`gcd(q_i, q_j) < 2h\` across pairs; decompose \`q_1 = g u_1, q_2 = g u_2, q_3 = g' u_3, q_4 = g' u_4\` via \`lem_dec\`.
-   - Sub-case (a) \`g ≥ h, g' ≥ h\`: apply \`lem_peel\` twice + \`lem_rho\` + \`lem_F(iii)\` + \`lem_euler(ii),(iii)\` → \`T_a ≤ 384 (3 + log h)^2 h P^42\`.
-   - Sub-case (b) \`g' ≥ h > g\`: apply \`lem_peel\` once + \`lem_U3flat\` + divisor bound \`3^{ω(w)} ≪_ε h^ε\` → \`T_b ≪_ε h^{1+2ε} P^3\`.
-   - Sub-case (c) \`g < h, g' < h\`: \`max q_i < 4 h^3\`, shift \`a_j\` so \`∑ a'_i/q_i = 0\`, apply \`thm_fractions\` (using \`hHB\`) → \`T_c ≪_ε h^{1+13ε}\`.
+## Roadmap of the proof in the paper (Section 7, proof of Proposition 7.1)
+1. **Case I** (`Γ(qvec)` has a connected component of size ≥ 3):
+   - Sub-case I.1: `Γ(qvec)` connected → spanning tree + `cor_box` + `lem_euler(iv)` → `T_I ≪ h (1 + log h) P^176`.
+   - Sub-case I.2: component of size 3 → fix `a_1 ≠ 0`, apply `cor_box` to the 3-component + `lem_euler(iv)`.
+2. **Case II** (every component of `Γ(qvec)` has size ≤ 2):
+   - Partition indices into `{1,2}, {3,4}` with `gcd(q_i, q_j) < 2h` across pairs; decompose `q_1 = g u_1, q_2 = g u_2, q_3 = g' u_3, q_4 = g' u_4` via `lem_dec`.
+   - Sub-case (a) `g ≥ h, g' ≥ h`: apply `lem_peel` twice + `lem_rho` + `lem_F(iii)` + `lem_euler(ii),(iii)` → `T_a ≤ 384 (3 + log h)^2 h P^42`.
+   - Sub-case (b) `g' ≥ h > g`: apply `lem_peel` once + `lem_U3flat` + divisor bound `3^{ω(w)} ≪_ε h^ε` → `T_b ≪_ε h^{1+2ε} P^3`.
+   - Sub-case (c) `g < h, g' < h`: `max q_i < 4 h^3`, shift `a_j` so `∑ a'_i/q_i = 0`, apply `thm_fractions` (using `hHB`) → `T_c ≪_ε h^{1+13ε}`.
+
+## The Lean proof
+
+It follows the roadmap, with these differences.
+- Case I is one argument. `distinctFour_caseI` asks for three distinct indices `a, b, c` with
+  `gcd(q_a, q_b) ≥ 2h` and `gcd(q_b, q_c) ≥ 2h`; they are permuted to `0, 1, 2`, the numerator
+  `a 3` is fixed, and `cor_box` is applied to the path on three vertices. The bound is
+  `46080 J^4 h P^176` with `J = distinctFour_J h ≤ 2 (1 + log h)` (`distinctFour_caseI_sum_le`,
+  `distinctFour_J_le`).
+- The decomposition in Case II is `distinctFour_decomp`, a decomposition of the kind of `lem_dec`
+  that does not assume `x i ≠ 0`; `lem_dec` itself is not used in this file.
+- The bounds of the three sub-cases are stated as `100000 (3 + log h)^2 h P^42`
+  (`distinctFour_caseIIa_bound`), `C h^{1+ε} P^3` (`distinctFour_caseIIb_bound`) and
+  `C h^{1+ε} P^4` (`distinctFour_caseIIc_bound`).
 -/
 
 open scoped BigOperators
 
 namespace FourthMomentZ
-/-! ## Circle map lemmas -/
+/-! ## Circle map lemmas, and the denominator of `-t` -/
 
 private theorem distinctFour_coe_add_nat (x : ℝ) (k : ℕ) :
     (((x + k : ℝ)) : AddCircle (1 : ℝ)) = (x : AddCircle (1 : ℝ)) := by
@@ -965,7 +979,7 @@ private theorem distinctFour_shell_count_le {q h : ℕ} [NeZero q] (hqsf : Squar
       refine ⟨(t : ℤ) + ∑ i, k i, hsumq, ?_, ?_⟩
       · exact_mod_cast h5.1
       · exact_mod_cast h5.2
-  -- box for a 3 and m range
+  -- box for `a 3`
   set B3 : Finset ℤ := ((Finset.Icc (-⌊n 3⌋) ⌊n 3⌋).erase 0).filter
     (fun a : ℤ => |(a : ℝ)| ≤ n 3) with hB3def
   have hB3card : (B3.card : ℝ) ≤ 2 * n 3 := by
@@ -1611,7 +1625,7 @@ private theorem distinctFour_solSum_perm {q h : ℕ} [NeZero q]
     exact (distinctFour_solWeight_perm (h := h) x σ).symm
 
 
-/-! ## Case II prime sets `g, g'` and residual denominators `u_i` -/
+/-! ## Case II: the two prime sets, their products `g, g'` and the residual denominators `u_i` -/
 
 private def distinctFour_Pset (q : ℕ) (qvec : Fin 4 → ℕ) : Finset ℕ :=
   q.primeFactors.filter (fun p =>
@@ -2898,7 +2912,7 @@ private theorem distinctFour_prop_D_of_bounds
   linarith [hCase, hA, hB, hC, hXnn]
 
 
-/-! ## Case IIb (from scratch_iib, partial) -/
+/-! ## Case IIb -/
 
 private theorem distinctFour_three_pow_omega_le {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ w : ℕ, 1 ≤ w → (3 : ℝ) ^ (omega w) ≤ C * (w : ℝ) ^ ε := by
@@ -3731,7 +3745,7 @@ private theorem distinctFour_iia_rho_nonneg {q : ℕ} [NeZero q] (t : ZMod q) :
   positivity
 
 /-- For a fixed denominator `w ∣ q`, the `F²`-mass of the fibre `den q t = w`
-is at most `6 * w * h` (copied from scratch_rho.lean). -/
+is at most `6 * w * h`. -/
 private theorem distinctFour_iia_fiber_F_sq_le {q h w : ℕ} [NeZero q]
     (hh : 2 ≤ h) (hw : w ∣ q) :
     ∑ t ∈ (Finset.univ.erase 0).filter (fun t => den q t = w),
@@ -3820,8 +3834,8 @@ private theorem distinctFour_iia_fiber_F_sq_le {q h w : ℕ} [NeZero q]
           apply mul_le_mul_of_nonneg_left _ (by positivity)
           exact_mod_cast min_le_right w h
 
-/-- `∑_{t≠0} F(t)² ρ(t)ρ(-t) ≤ 6h P(q)^38` (copied from scratch_rho.lean,
-using the `distinctFour_den_neg` already in this file). -/
+/-- `∑_{t≠0} F(t)² ρ(t)ρ(-t) ≤ 6h P(q)^38`,
+using `distinctFour_den_neg` of this file. -/
 private theorem distinctFour_iia_sum_rho_rho_le {q h : ℕ} [NeZero q]
     (hq1 : 1 < q) (hqsf : Squarefree q) (hh : 2 ≤ h) :
     ∑ t ∈ Finset.univ.erase 0,
@@ -4108,7 +4122,7 @@ private theorem distinctFour_iia_ySum_le {q h : ℕ} [NeZero q]
     _ ≤ 6 * (h : ℝ) * (P q) ^ 38 :=
         distinctFour_iia_sum_rho_rho_le hq1 hqsf hh
 
-/-- Relaxed tuple `(g, g', y, a, b)` for the Case IIa injection. -/
+/-- Weight of a relaxed tuple `(g, g', y, a, b)` in the Case IIa injection. -/
 private noncomputable def distinctFour_iia_relWeight (q h : ℕ) [NeZero q]
     (s : Σ _g : ℕ, Σ _g' : ℕ, Σ _y : Fin 4 → ZMod q, Σ _a : ZMod q, ZMod q) :
     ℝ :=
@@ -4506,9 +4520,11 @@ private theorem distinctFour_caseIIa_bound {q h : ℕ} [NeZero q]
     _ ≤ 100000 * (3 + Real.log h) ^ 2 * h * (P q) ^ 42 := hfinal
 
 
+/-! ## Case IIb: the bound -/
+
 /-- Case IIb bound.  Note the power `(P q) ^ 3`: the peel sum over `g'`
 contributes `(P q) ^ 2` via `euler_ii_b` and `rho` contributes one further
-factor `P q` via `lem_rho` (cf. `T_b ≪ h^{1+2ε} P^3` in the tex). -/
+factor `P q` via `lem_rho` (cf. `T_b ≪ h^{1+2ε} P^3` in (7.4) of the paper). -/
 private theorem distinctFour_caseIIb_bound {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ (q h : ℕ) [NeZero q], 1 < q → Squarefree q → 2 ≤ h →
       distinctFour_solSum q h (distinctFour_caseIIb q h)
@@ -4768,7 +4784,7 @@ private theorem distinctFour_caseIIb_bound {ε : ℝ} (hε : 0 < ε) :
               rw [hpow]
 
 
-/-! ## Case IIc: both pair gcds small -/
+/-! ## Case IIc: `g < h` and `g' < h` -/
 
 private theorem distinctFour_iic_log_le_rpow_div {x δ : ℝ} (hx : 0 < x) (hδ : 0 < δ) :
     Real.log x ≤ x ^ δ / δ := by
@@ -4909,7 +4925,7 @@ private theorem distinctFour_iic_den_lt {q h : ℕ} [NeZero q] (hqsf : Squarefre
     linarith [h1]
   exact_mod_cast h2
 
-/-- The signed representatives sum to an integer `s` with `|s| ≤ 2`. -/
+/-- The fractions `rep(x_i) / den(x_i)` of the signed representatives sum to an integer `s` with `|s| ≤ 2`. -/
 private theorem distinctFour_iic_rep_sum_int {q : ℕ} [NeZero q]
     {x : Fin 4 → ZMod q} (hx : x ∈ distinctFour_solSet q) :
     ∃ s : ℤ, (∑ i, (distinctFour_rep q (x i) : ℚ) / den q (x i)) = s ∧
@@ -5036,9 +5052,10 @@ private theorem distinctFour_iic_prodF_le {q h : ℕ} [NeZero q] (hh : 2 ≤ h)
           apply Finset.prod_eq_zero (Finset.mem_univ i)
           rw [if_neg hi]
 
-/-- Count of IIc solutions in one dyadic shell/block, via `thm_fractions`.
-The shifted numerator at a minimal-shell coordinate `k` costs a factor
-`r_k ≤ 4` when a shift is needed at all (otherwise the integer sum is `0`). -/
+/-- Count of IIc solutions in one dyadic shell/block, from the bound `hfrac`
+for four fractions (`thm_fractions` supplies it in `distinctFour_caseIIc_bound`).
+The numerator at a minimal-shell coordinate `k` is shifted only when `r_k ≤ 4`
+(otherwise the integer sum is `0`); its bound is then `3 Q_k` in place of `Q_k / r_k`. -/
 private theorem distinctFour_iic_count_le {q h : ℕ} [NeZero q] (hqsf : Squarefree q)
     (hh : 2 ≤ h) {jvec tvec : Fin 4 → ℕ}
     (hj : ∀ i, 1 ≤ jvec i ∧ jvec i ≤ distinctFour_J h)
@@ -5774,7 +5791,7 @@ private theorem distinctFour_caseIIc_bound (hHB : HeathBrownBound)
             rwa [Real.rpow_one] at h1
           rw [← hpow]
           ring
-  -- Step 1 + assembly
+  -- Step 1 (the dyadic expansion, first inequality below) and assembly
   have hK_nonneg : 0 ≤ 884736 * Cfrac * (226492416 : ℝ) ^ δ * (P q) ^ 4
       * (h : ℝ) ^ (1 + ε / 2) := by positivity
   calc distinctFour_solSum q h (distinctFour_caseIIc q h)

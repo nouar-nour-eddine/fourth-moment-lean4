@@ -7,14 +7,14 @@ import Mathlib.Data.Nat.GCD.Prime
 import Mathlib.Data.ZMod.QuotientRing
 
 /-!
-# Worker 1 Track: Preliminaries (Section 2)
+# Preliminaries (Section 2)
 
-Contains the 5 foundational lemmas from Section 2 of \`fourth_moment.tex\`:
-- \`lem_dec\` (\label{lem:dec})
-- \`lem_F\` (\label{lem:F})
-- \`lem_peel\` (\label{lem:peel})
-- \`lem_euler\` (\label{lem:euler})
-- \`lem_rho\` (\label{lem:rho})
+Contains the 5 foundational lemmas from Section 2 of `fourth_moment.tex`:
+- `lem_dec` (\label{lem:dec})
+- `lem_F` (\label{lem:F})
+- `lem_peel` (\label{lem:peel})
+- `lem_euler` (\label{lem:euler})
+- `lem_rho` (\label{lem:rho})
 -/
 
 open scoped BigOperators
@@ -23,13 +23,13 @@ namespace FourthMomentZ
 
 /-! ## Auxiliary lemmas: prime components -/
 
-/-- The natural-number multiplier defining \`primeComp\`. -/
+/-- The natural-number multiplier defining `primeComp`. -/
 def pcCoef (q p : ℕ) : ℕ := (q / p) * (((q / p : ℕ) : ZMod p)⁻¹).val
 
 theorem primeComp_eq (q p : ℕ) (x : ZMod q) :
     primeComp q p x = ((pcCoef q p : ℕ) : ZMod q) * x := rfl
 
-/-- For squarefree \`q\` and \`p ∣ q\`, the multiplier is \`1\` modulo \`p\`. -/
+/-- For squarefree `q` and a prime `p ∣ q`, the multiplier is `1` modulo `p`. -/
 theorem pcCoef_mod_self {q p : ℕ} (hsf : Squarefree q) (hp : p ∈ q.primeFactors) :
     pcCoef q p ≡ 1 [MOD p] := by
   have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
@@ -77,7 +77,7 @@ theorem den_pos {q : ℕ} (hq : q ≠ 0) (x : ZMod q) : 0 < den q x := by
 
 theorem den_dvd (q : ℕ) (x : ZMod q) : den q x ∣ q := Nat.div_dvd_of_dvd (Nat.gcd_dvd_right _ _)
 
-/-- For squarefree \`q\`, \`p ∈ q.primeFactors\` divides \`den q x\` iff \`p\` does not divide \`x.val\`. -/
+/-- For squarefree `q`, `p ∈ q.primeFactors` divides `den q x` iff `p` does not divide `x.val`. -/
 theorem prime_dvd_den_iff {q p : ℕ} [NeZero q] (hsf : Squarefree q) (hp : p ∈ q.primeFactors)
     (x : ZMod q) : p ∣ den q x ↔ ¬ p ∣ x.val := by
   have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
@@ -98,7 +98,7 @@ theorem prime_dvd_den_iff {q p : ℕ} [NeZero q] (hsf : Squarefree q) (hp : p �
 theorem den_squarefree {q : ℕ} (hsf : Squarefree q) (x : ZMod q) : Squarefree (den q x) :=
   hsf.squarefree_of_dvd (den_dvd q x)
 
-/-- \`den q x = ∏_{p ∣ q, p ∣ den x} p\` for squarefree \`q\`. -/
+/-- `den q x = ∏_{p ∣ q, p ∣ den x} p` for squarefree `q`. -/
 theorem den_eq_prod {q : ℕ} [NeZero q] (hsf : Squarefree q) (x : ZMod q) :
     den q x = ∏ p ∈ q.primeFactors.filter (fun p => p ∣ den q x), p := by
   have hdsf := den_squarefree hsf x
@@ -114,7 +114,7 @@ theorem den_eq_prod {q : ℕ} [NeZero q] (hsf : Squarefree q) (x : ZMod q) :
   · rintro ⟨⟨hp, _, _⟩, hpd⟩
     exact ⟨hp, hpd, (den_pos (NeZero.ne q) x).ne'⟩
 
-/-- If \`p ∣ q\`, divisibility of \`(c * x).val\` by \`p\` is divisibility of \`c.val * x.val\`. -/
+/-- If `p ∣ q`, divisibility of `(c * x).val` by `p` is divisibility of `c.val * x.val`. -/
 theorem prime_dvd_val_mul {q p : ℕ} (hpq : p ∣ q) (c x : ZMod q) :
     p ∣ (c * x).val ↔ p ∣ c.val * x.val := by
   rw [ZMod.val_mul]
@@ -126,7 +126,7 @@ theorem prime_dvd_val_mul {q p : ℕ} (hpq : p ∣ q) (c x : ZMod q) :
       fun h => (Nat.dvd_add_iff_left (dvd_mul_of_dvd_right hpq _)).mpr h⟩
   exact key _
 
-/-- Characterisation of the \`p\`-component: for \`p' ∣ q\` prime, \`p' ∣ (x_p).val\` is decided by CRT. -/
+/-- Characterisation of the `p`-component: for `p' ∣ q` prime, `p' ∣ (x_p).val` is decided by CRT. -/
 theorem prime_dvd_primeComp_val {q p p' : ℕ} [NeZero q] (hsf : Squarefree q)
     (hp : p ∈ q.primeFactors) (hp' : p' ∈ q.primeFactors) (x : ZMod q) :
     p' ∣ (primeComp q p x).val ↔ (p' ≠ p ∨ p ∣ x.val) := by
@@ -164,7 +164,7 @@ theorem prime_dvd_primeComp_val {q p p' : ℕ} [NeZero q] (hsf : Squarefree q)
     exact iff_of_true (Or.inl this) (Or.inl heq)
 
 
-/-! ### Divisibility of `.val` under addition and negation -/
+/-! ### Divisibility of `.val` under sums, and sums of prime components -/
 
 theorem prime_dvd_val_add {q p : ℕ} [NeZero q] (hpq : p ∣ q) (a b : ZMod q) :
     p ∣ (a + b).val ↔ p ∣ a.val + b.val := by
@@ -200,7 +200,7 @@ theorem primeComp_sum {q p k : ℕ} (x : Fin k → ZMod q) :
 theorem primeComp_zero (q p : ℕ) : primeComp q p 0 = 0 := by
   rw [primeComp_eq, mul_zero]
 
-/-- Key characterisation: for `p' ∣ q` and `Pset ⊆ primeFactors q`,
+/-- Key characterisation: for a prime `p' ∣ q` and `Pset ⊆ primeFactors q`,
 `p'` divides the value of `∑_{p ∈ Pset} x_p` iff `p' ∉ Pset` or `p' ∣ x.val`. -/
 theorem prime_dvd_val_sum_primeComp {q p' : ℕ} [NeZero q] (hsf : Squarefree q)
     (hp' : p' ∈ q.primeFactors) (Pset : Finset ℕ) (hP : Pset ⊆ q.primeFactors)
@@ -458,7 +458,7 @@ theorem F_le_h (h : ℕ) (x : AddCircle (1 : ℝ)) : F_weight h x ≤ h := by
   · exact le_rfl
   · exact min_le_left _ _
 
-/-- If `‖x‖ ≤ δ` and `x ≠ 0` is not needed: `min h (1/δ) ≤ F x` when `δ ≥ ‖x‖`, provided ... -/
+/-- If `0 < δ` and `‖x‖ ≤ δ`, then `min h (1/δ) ≤ F x`; `x = 0` is allowed. -/
 theorem min_le_F {h : ℕ} {x : AddCircle (1 : ℝ)} {δ : ℝ} (hδ : 0 < δ) (hx : normCircle x ≤ δ) :
     min (h : ℝ) (1 / δ) ≤ F_weight h x := by
   unfold F_weight
@@ -481,7 +481,7 @@ theorem F_eq_of_ne {h : ℕ} {x : AddCircle (1 : ℝ)} (hx : normCircle x ≠ 0)
 theorem normCircle_eq_zero_iff (x : AddCircle (1 : ℝ)) : normCircle x = 0 ↔ x = 0 := by
   rw [normCircle_eq_norm, norm_eq_zero]
 
-/-- `min (F x) (F y) = min h (1 / max ‖x‖ ‖y‖)` (with the convention `1/0 = 0`, handled separately). -/
+/-- `min (F x) (F y) ≤ 2 F (x + y)`; Lemma lem:F (i) follows from it (`F_mul_le`). -/
 theorem min_F_F (h : ℕ) (x y : AddCircle (1 : ℝ)) :
     min (F_weight h x) (F_weight h y) ≤ 2 * F_weight h (x + y) := by
   set M := max (normCircle x) (normCircle y) with hM
@@ -559,7 +559,7 @@ theorem F_mul_le (h : ℕ) (x y : AddCircle (1 : ℝ)) :
         mul_le_mul_of_nonneg_right hm (by linarith)
 
 
-/-! ### Equally spaced points -/
+/-! ### Circle norm of `k/g` and the signed representative -/
 
 theorem coe_eq_zero_iff (t : ℝ) : ((t : ℝ) : AddCircle (1 : ℝ)) = 0 ↔ ∃ n : ℤ, t = n := by
   rw [AddCircle.coe_eq_zero_iff]
@@ -588,7 +588,7 @@ theorem norm_int_div_ge {g : ℕ} (hg : 0 < g) (k : ℤ) (hk : ¬ (g : ℤ) ∣ 
   rw [Int.cast_abs] at h1
   exact div_le_div_of_nonneg_right h1 hg'.le
 
-/-- The signed representative of a circle point in `(-1/2, 1/2]`. -/
+/-- The signed representative of a circle point, in `[-1/2, 1/2)`. -/
 noncomputable def srep (x : AddCircle (1 : ℝ)) : ℝ :=
   Quotient.liftOn' x (fun t : ℝ => t - round t) (by
     intro a b hab
@@ -876,7 +876,7 @@ theorem sum_F_half_le {h g : ℕ} (hh : 2 ≤ h) (hg : 1 ≤ g) (T : Finset (Add
       _ = 1 / |r| := by rw [hnorm]
       _ ≤ 1 / ((c : ℝ) / g) := one_div_le_one_div_of_le (by positivity) hlow
       _ = (g : ℝ) / c := one_div_div _ _
-  -- the index map for the tail sum
+  -- the bound for the tail sum, for an injective index map `c`
   have htail : ∀ (c : Fin m → ℕ) (i0 : Fin m), (∀ i, i ≠ i0 → 1 ≤ c i) → (∀ i, i ≠ i0 → c i ≤ g) →
       Function.Injective c →
       (∀ i, i ≠ i0 → F_weight h (((R.orderEmbOfFin hm i : ℝ)) : AddCircle (1 : ℝ)) ≤
@@ -982,6 +982,8 @@ theorem sum_F_half_le {h g : ℕ} (hh : 2 ≤ h) (hg : 1 ≤ g) (T : Finset (Add
       linarith
 
 
+/-! ### The points `θ + j/g`: `lem:F` (ii) -/
+
 /-- The points `θ + j/g`, `j ∈ ZMod g`. -/
 noncomputable def pts (g : ℕ) (θ : AddCircle (1 : ℝ)) (j : ZMod g) : AddCircle (1 : ℝ) :=
   θ + zmodToCircle g j
@@ -1029,7 +1031,7 @@ theorem F_sum_shift_le {h g : ℕ} [NeZero g] (hh : 2 ≤ h) (hg : 1 ≤ g) (θ 
   have hsplit := Finset.sum_filter_add_sum_filter_not (Finset.univ : Finset (ZMod g))
     (fun j => 0 ≤ srep (pts g θ j)) (fun j => F_weight h (pts g θ j))
   have hinj := pts_injective (g := g) θ
-  -- positive half
+  -- nonnegative half
   have hpos : ∑ j ∈ Finset.univ.filter (fun j => 0 ≤ srep (pts g θ j)), F_weight h (pts g θ j)
       ≤ h + ∑ k ∈ Finset.Icc 1 g, min (h : ℝ) ((g : ℝ) / k) := by
     rw [← Finset.sum_image (f := fun x => F_weight h x) (fun a _ b _ hab => hinj hab)]
@@ -1066,6 +1068,8 @@ theorem F_sum_shift_le {h g : ℕ} [NeZero g] (hh : 2 ≤ h) (hg : 1 ≤ g) (θ 
   rw [this]
   linarith
 
+
+/-! ### Nonzero residues: `lem:F` (iii) -/
 
 /-- Distance to the nearest endpoint: `min (x.val) (d - x.val)`. -/
 def dhalf (d : ℕ) (x : ZMod d) : ℕ := min x.val (d - x.val)
@@ -1313,8 +1317,8 @@ theorem F_sq_sum_nonzero_le {h d : ℕ} [NeZero d] (hh : 2 ≤ h) (hd : 2 ≤ d)
                     have : (0 : ℝ) ≤ (d : ℝ)⁻¹ := by positivity
                     linarith
         _ ≤ 2 * (d : ℝ) * h := by
-            -- K ≥ d/(2h) roughly: K > d/h - 1 and d/h > 1 so K ≥ d/(2h)? not always integer
-            -- use K + 1 > d/h, and if K ≥ 1, K ≥ (K+1)/2
+            -- `d < (K + 1) * h`, since `K = d / h` (division of natural numbers);
+            -- with `K ≥ 1` this gives `d < 2 * K * h`
             have hlt : (d : ℝ) < ((K : ℝ) + 1) * h := by
               have := Nat.lt_div_mul_add (a := d) (b := h) (by omega)
               have e : d / h * h + h = (K + 1) * h := by rw [hK]; ring
@@ -1329,6 +1333,8 @@ theorem F_sq_sum_nonzero_le {h d : ℕ} [NeZero d] (hh : 2 ≤ h) (hd : 2 ≤ d)
     rw [hsplit] at hbase
     nlinarith
 
+
+/-! ### `lem:F` (iv) and `lem_F` -/
 
 theorem zmodToCircle_neg {d : ℕ} [NeZero d] (x : ZMod d) : zmodToCircle d (-x) = - zmodToCircle d x := by
   unfold zmodToCircle
@@ -1481,6 +1487,8 @@ theorem lem_F {h : ℕ} (hh : 2 ≤ h) :
     fun d _ hd => ⟨F_sum_nonzero_le hh hd, F_sq_sum_nonzero_le hh hd⟩,
     fun d _ β hd => F_conv_le hh hd β⟩
 
+/-! ### `lem_peel` -/
+
 -- \label{lem:peel}
 theorem lem_peel {h g : ℕ} [NeZero g] (hh : 2 ≤ h) (hg : h ≤ g)
     (y₁ y₂ : AddCircle (1 : ℝ)) :
@@ -1582,7 +1590,7 @@ theorem totient_primeFactors_prod {q : ℕ} (hsf : Squarefree q) {t : Finset ℕ
   have hsf' := prod_subset_squarefree hsf ht
   have h := Nat.totient_mul_prod_primeFactors (∏ p ∈ t, p)
   rw [Nat.prod_primeFactors_of_squarefree hsf', primeFactors_prod_subset ht] at h
-  -- φ * ∏ p = ∏ p * ∏ (p - 1)
+  -- `h` now reads `φ * ∏ p = ∏ p * ∏ (p - 1)`
   have hpos : (0 : ℝ) < ∏ p ∈ t, (p : ℝ) := by
     apply Finset.prod_pos
     intro p hp
@@ -2420,10 +2428,11 @@ theorem crt_sub {q : ℕ} [NeZero q] (t y : ZMod q) (p : q.primeFactors) :
 theorem crt_bijective {q : ℕ} [NeZero q] : Function.Bijective (fun y : ZMod q => fun p : q.primeFactors => crt y p) :=
   (ZMod.equivPi q (NeZero.ne q)).bijective
 
-/-- Local factor at `p` for the pair `(y, t - y)`. -/
+/-- The modulus `p ^ (q.factorization p)` of the coordinate `crt z p` is not zero. -/
 instance instNeZeroPowFact {q : ℕ} [NeZero q] (p : q.primeFactors) : NeZero ((p : ℕ) ^ (q.factorization p)) :=
   ⟨pow_ne_zero _ (Nat.prime_of_mem_primeFactors p.2).ne_zero⟩
 
+/-- Local factor at `p` for the pair `(y, t - y)`, as a function of the coordinate `a = crt y p`. -/
 noncomputable def lf {q : ℕ} [NeZero q] (t : ZMod q) (p : q.primeFactors)
     (a : ZMod ((p : ℕ) ^ (q.factorization p))) : ℝ :=
   (if a = 0 then 1 else 1 / (((p : ℕ) : ℝ) - 1)) *
@@ -2551,6 +2560,7 @@ theorem sum_lf_le {q : ℕ} [NeZero q] (hsf : Squarefree q) (t : ZMod q) (p : q.
     field_simp
     ring
 
+-- \label{lem:rho}
 theorem lem_rho {q : ℕ} [NeZero q] (hq1 : 1 < q) (hqsf : Squarefree q)
     (t : ZMod q) (ht : t ≠ 0) :
     rho q t ≤ P q * (3 : ℝ) ^ (omega (den q t)) / (Nat.totient (den q t) : ℝ) := by
