@@ -120,7 +120,7 @@ cited theorems; and anything about the novelty of the results.
 | `AxiomCheck.lean` | the axiom check |
 | `CORRESPONDENCE_MAP.md`, `tools/build_map.py` | the correspondence map and its generator |
 | `tools/check_prime_remark.py` | a check of Remark 10.3 in exact rational arithmetic for the primes below 60; no proof uses it, and the workflow runs it |
-| `SHA256SUMS.txt` | SHA-256 of the Lean files, of this file, of `LICENSE` and of the configuration files |
+| `SHA256SUMS.txt` | SHA-256 of every other file of the repository; `sha256sum -c SHA256SUMS.txt` checks them |
 | `CITATION.cff`, `LICENSE` | how to cite; Apache License 2.0 |
 | `.gitignore` | keeps the build folder `.lake` out of the repository |
 
