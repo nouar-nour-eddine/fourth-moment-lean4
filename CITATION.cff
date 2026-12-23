@@ -9,6 +9,10 @@ authors:
 version: "0.1.1"
 date-released: "2026-12-23"
 doi: "10.5281/zenodo.25427025"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25560929"
+    description: "Version 0.1.1"
 license: Apache-2.0
 repository-code: "https://github.com/nouar-nour-eddine/fourth-moment-lean4"
 abstract: "Lean 4 / Mathlib formalization of the fourth-moment paper (Zenodo 10.5281/zenodo.25109588): all lemmas, propositions, thm_main, cor_moments, cor_R4, Propositions 10.1 and 10.2, and Remark 10.3. Remark 9.4 (not used in the proofs), Remark 10.4 (open problem) and Remark 10.5 (numerical observations) are not formalized. Explicit conditionality as cited in the paper: Heath-Brown and MS04."
