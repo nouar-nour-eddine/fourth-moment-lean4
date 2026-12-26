@@ -1,10 +1,12 @@
-import FourthMomentZ.Defs
-import FourthMomentZ.Prelim
-import FourthMomentZ.Lattice
-import FourthMomentZ.ThreeFractions
-import FourthMomentZ.DistinctFour
-import FourthMomentZ.Coincident
-import FourthMomentZ.SingularSeriesR4
-import FourthMomentZ.Main
-import FourthMomentZ.Remarks
-import FourthMomentZ.HeathBrown
+module
+
+public import FourthMomentZ.Defs
+public import FourthMomentZ.Prelim
+public import FourthMomentZ.Lattice
+public import FourthMomentZ.ThreeFractions
+public import FourthMomentZ.DistinctFour
+public import FourthMomentZ.Coincident
+public import FourthMomentZ.SingularSeriesR4
+public import FourthMomentZ.Main
+public import FourthMomentZ.Remarks
+public import FourthMomentZ.HeathBrown

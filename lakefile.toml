@@ -1,5 +1,5 @@
 name = "fourth_moment_z"
-version = "0.1.1"
+version = "0.1.0"
 keywords = ["math", "number-theory"]
 defaultTargets = ["FourthMomentZ"]
 
@@ -15,3 +15,9 @@ rev = "v4.37.0-rc1"
 
 [[lean_lib]]
 name = "FourthMomentZ"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

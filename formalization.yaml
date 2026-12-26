@@ -1,0 +1,362 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4 (mathlib-initiative community standard), filled
+# for the Palomar Registry. Release is the author's decision; nothing in
+# this package is published or submitted yet.
+# Prepared 2026-12-25 from fourth_moment_lean_v011.zip (266434 bytes,
+# MD5 8d0085f1da4d8b5bd9a5e8ea3e11ff72).
+version: "v0.4"
+
+project:
+  name: "The fourth moment of reduced residues in short intervals"
+  description: >-
+    Lean 4 / Mathlib formalization of "The fourth moment of reduced
+    residues in short intervals" (Zenodo 10.5281/zenodo.25109588). For
+    m_k(q;h) the k-th centred moment of the number of reduced residues
+    modulo q in an interval of length h, P = q/phi(q) and
+    V_k(q;h) = P^k m_k(q;h)/q, the paper proves the exact identity
+    V_4(q;h) - 3 V_2(q;h)^2 = h P^3 + 7 P^2 C_2 + 6 P C_3 + C_4 with
+    |C_2| << h (1+log h)^2, |C_3| << h (1+log h)^48 and
+    |C_4| <<_eps h^(1+eps), hence
+    |V_4 - 3 V_2^2| <<_eps h P^3 + h^(1+eps) (Theorem thm:main),
+    the moment form (Corollary cor:moments), the singular-series form
+    R_4(h) = 3 R_2(h)^2 + O_eps(h^(1+eps)) (Corollary cor:R4), the
+    four-fractions counting bound (Theorem thm:fractions), the two
+    optimality propositions (Proposition 10.1 prop:P3 and
+    Proposition 10.2 prop:sharph) and the prime-modulus remark
+    (Remark 10.3 rem:prime). The main results are conditional only on
+    the cited external inputs stated as explicit hypotheses:
+    HeathBrownBound (Heath-Brown's density bound for Cayley's cubic
+    surface, paper equation (5.1)) for thm:main, cor:moments, cor:R4
+    and thm:fractions, and additionally MS04R2Asymptotic
+    (Montgomery-Soundararajan's R_2 asymptotic, paper equation (1.6))
+    for the second assertion of cor:R4 alone. Propositions 10.1, 10.2
+    and Remark 10.3 are unconditional. Remark 10.4 (an open problem)
+    and Remark 10.5 (numerical observations) are not formalized.
+  # People only; AI contributions are recorded under automation.
+  authors:
+    - "Nour Eddine Nouar"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Nour Eddine Nouar"
+
+repository:
+  # This repository is the substantive development, not a thin
+  # Comparator wrapper around another formalization.
+  role: "substantive-development"
+
+classification:
+  arxiv: ["math.NT"]
+  # Paper subject class: Primary 11N25; Secondary 11N37, 11D45, 11P21.
+  # 11N25 distribution of integers with specified multiplicative
+  # constraints; 11N37 asymptotic results on arithmetic functions;
+  # 11D45 counting solutions of Diophantine equations;
+  # 11P21 lattice points in specified regions.
+  msc2020: ["11N25", "11N37", "11D45", "11P21"]
+
+sources:
+  - title: "The fourth moment of reduced residues in short intervals"
+    authors:
+      - "Nour Eddine Nouar"
+    id: "10.5281/zenodo.25109588"
+    type: "paper"
+    location: "Theorem thm:main, Corollary cor:moments, Corollary cor:R4, Theorem thm:fractions, Proposition 10.1 (prop:P3), Proposition 10.2 (prop:sharph), Remark 10.3 (rem:prime); Remark 10.4 and Remark 10.5 declared out of scope"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "10.5281/zenodo.25560929"
+    relationship: "adapts"
+    note: >-
+      The published formalization of the paper, of which
+      fourth_moment_lean_v011.zip (11 Lean files, 28367 lines) is the
+      version converted here to Palomar form (Challenge/Solution
+      surface, comparator.json, module keyword, README and conformity
+      report prepared as separate team shares). This package cites
+      the v0.1.1 deposit 10.5281/zenodo.25560929 it was converted
+      from (concept DOI 10.5281/zenodo.25427025). Nothing has been
+      published or submitted from this conversion.
+
+status:
+  scope: >-
+    Formalized: Theorem thm:main (exact identity, the C_2, C_3, C_4
+    bounds and the consequent bound), Corollary cor:moments,
+    Corollary cor:R4 (both assertions), Theorem thm:fractions,
+    Proposition 10.1 (prop:P3), Proposition 10.2 (prop:sharph) and
+    Remark 10.3 (rem:prime, main statement, with the periodicity and
+    bound companions rem_prime_m_periodic, rem_prime_V_periodic and
+    rem_prime_bound_all in the library). Conditionality, explicit and
+    complete: thm_main, cor_moments, cor_R4 and thm_fractions take
+    the hypothesis hHB : HeathBrownBound, the derived form of
+    Heath-Brown's cited bound (paper equation (5.1));
+    HeathBrown.lean proves HeathBrownBound from the cited primitive
+    bound HeathBrownPrimitiveBound (HeathBrownBound_of_primitive),
+    so the primitive cited statement is the only Heath-Brown input.
+    The second assertion of cor_R4 additionally takes
+    MS04R2Asymptotic (Montgomery-Soundararajan, paper equation (1.6),
+    the R_2 asymptotic) as an explicit hypothesis inside the
+    conjunction; the first assertion does not. prop_P3, prop_sharph
+    and rem_prime take no external hypothesis. No cited result is an
+    axiom. Not formalized: Remark 10.4 (open problem: a power-of-log
+    bound in thm:fractions) and Remark 10.5 (numerical observations,
+    not used in the proofs), and the "in particular" optimality
+    sentences of Propositions 10.1 and 10.2 and the distribution
+    sentence of Remark 10.3 as separate formal statements (see
+    fidelity). Challenge surface for Comparator: thm_main,
+    cor_moments, cor_R4, prop_P3, prop_sharph, rem_prime, with the
+    same names and types at root in Challenge.lean and Solution.lean
+    (library declarations are FourthMomentZ.thm_main etc.; the root
+    names avoid a duplicate-declaration error when Solution imports
+    the library).
+  # Proof development only; excludes the deliberate sorry placeholders
+  # in Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "FourthMomentZ.thm_main"
+      file: "FourthMomentZ/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies:
+        - statement: "HeathBrownBound: N^*(B) << B (log 2B)^7 for B >= 1, taken as the explicit hypothesis hHB, not proved here; HeathBrown.lean derives it from the cited primitive bound HeathBrownPrimitiveBound."
+          source: "Heath-Brown, The density of rational points on Cayley's cubic surface (2003), cited as equation (5.1) of the source paper (10.5281/zenodo.25109588)."
+    - declaration: "FourthMomentZ.cor_moments"
+      file: "FourthMomentZ/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies:
+        - statement: "HeathBrownBound, as the explicit hypothesis hHB (see thm_main)."
+          source: "Heath-Brown (2003), cited as equation (5.1) of the source paper."
+    - declaration: "FourthMomentZ.cor_R4"
+      file: "FourthMomentZ/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies:
+        - statement: "HeathBrownBound, as the explicit hypothesis hHB (see thm_main), for both assertions."
+          source: "Heath-Brown (2003), cited as equation (5.1) of the source paper."
+        - statement: "MS04R2Asymptotic: R_2(h) = -h log h + (2 - gamma - log 2pi) h + O_eps(h^(1/2+eps)), taken as an explicit hypothesis for the second assertion only, not proved here."
+          source: "Montgomery-Soundararajan, Primes in short intervals, Comm. Math. Phys. 252 (2004), cited as equation (1.6) of the source paper."
+    - declaration: "FourthMomentZ.thm_fractions"
+      file: "FourthMomentZ/Lattice.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies:
+        - statement: "HeathBrownBound, as the explicit hypothesis hHB (see thm_main)."
+          source: "Heath-Brown (2003), cited as equation (5.1) of the source paper."
+    - declaration: "FourthMomentZ.prop_P3"
+      file: "FourthMomentZ/Remarks.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "FourthMomentZ.prop_sharph"
+      file: "FourthMomentZ/Remarks.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "FourthMomentZ.rem_prime"
+      file: "FourthMomentZ/Remarks.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: []
+      framework: "unspecified"
+      tool_setup: >-
+        General AI agents directed by the human author (specific
+        model names, providers, and agent frameworks are intentionally
+        not named): formalization of the paper in parallel tracks
+        against a frozen definitions interface, statement-by-statement
+        correspondence checks against the paper, clean rebuilds,
+        sorry/admit/axiom greps and #print axioms audits, and the
+        Palomar package assembly (Challenge/Solution/comparator,
+        README/conformity audit, and this formalization.yaml). The
+        paper itself records that its computations, proof development
+        and drafting were carried out with AI assistance and checked
+        by the author.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "local machines"
+      prompting_notes: >-
+        Standing instruction throughout: formalize faithfully from
+        the paper; never silently fix, weaken or hide a statement,
+        and never turn a cited external result into an axiom - state
+        any conditional gap explicitly as a hypothesis.
+    - method: "manual"
+      models: []
+      framework: "n/a"
+      tool_setup: >-
+        Human author: the paper, choice of scope, direction of the
+        work, checking of the proofs, and the release decision,
+        which has not yet been taken.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "n/a"
+        hardware: "n/a"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    The formalization was produced by AI agents under the human
+    author's direction, with independent agent audits of the same
+    statements before this package was assembled. The author is the
+    responsible human maintainer; no AI system is listed as an author
+    or maintainer.
+
+fidelity:
+  divergences: >-
+    No known mathematical divergence from the source paper for the
+    statements listed as proved, with constants, exponents and
+    quantifiers as in the paper (independent line-by-line audit of
+    the main surface against the paper, 2026-12-25). Known
+    qualifications, stated plainly, none silently repaired:
+    (1) Conditionality is exactly HeathBrownBound for thm_main,
+    cor_moments, cor_R4 and thm_fractions, plus MS04R2Asymptotic
+    inside the second assertion of cor_R4 only; prop_P3,
+    prop_sharph and rem_prime are unconditional. HeathBrownBound is
+    the derived equation (5.1) form, not Heath-Brown's statement
+    verbatim; the cited primitive bound HeathBrownPrimitiveBound and
+    its derivation of HeathBrownBound are in HeathBrown.lean.
+    (2) Remark 10.4 (open problem) and Remark 10.5 (numerical
+    observations) are outside the formalization, declared in the
+    Challenge header. (3) The "in particular" optimality sentences
+    of Propositions 10.1 and 10.2, the distribution sentence of
+    Remark 10.3, and one sentence of the paper (tex line 690 in the
+    audited source) are not formalized as separate statements; the
+    three Remark 10.3 companions rem_prime_m_periodic,
+    rem_prime_V_periodic and rem_prime_bound_all are proved in the
+    library but are outside the Challenge surface - inclusion is the
+    leader's merge decision. (4) Definitions needing disclosure:
+    V_moment is the real part of the complex V_moment_C; Sg_full is
+    the tprod form of the singular series; cayleyU is equivalent to
+    the paper's U by a proved theorem, not by definition.
+    (5) Challenge/Solution theorem names are at root (thm_main,
+    cor_moments, cor_R4, prop_P3, prop_sharph, rem_prime), not
+    FourthMomentZ.*, because redeclaring FourthMomentZ.thm_main in
+    Solution after importing the library is a duplicate-declaration
+    error; types are identical in both modules and Solution proofs
+    are qualified references FourthMomentZ.<name>. Challenge.lean is
+    self-contained (Mathlib imports only, needed definitions inlined
+    verbatim with docstrings from Defs.lean).
+    (6) Local Comparator acceptance has been verified unsandboxed
+    (2026-12-26): lake comparator --inadvisably-no-sandbox --config
+    comparator.json exited 0 (wall 143.7s, peak RSS ~4.1 GiB;
+    Challenge export 80,654,400 bytes, Solution export 474,250,788
+    bytes), with both the nanoda and Lean default kernels accepting
+    ("Your solution is okay!"). Sandboxed (Landrun) and --paranoid
+    verification remains for Palomar CI. (7) Packaging defects found in the v011 zip
+    (stale SHA256SUMS README hash, Remarks.lean "Section 9" header
+    against the paper's Section 10 numbering, README deposit
+    ambiguity) were fixed in this assembled package and SHA256SUMS
+    regenerated. (8) The audited fourth_moment.tex (MD5
+    c551cc9e97663f9dc1002d755a505720) was verified byte-for-byte
+    identical to fourth_moment_source.tar.gz (MD5
+    60792bfed73e7e816be817c78e534976) from Zenodo record 25109588.
+
+review:
+  status: "agent-reviewed"
+  reviewers: []
+  notes: >-
+    Independent agent audits of the assembled package and a
+    statement-by-statement correspondence check of the main surface
+    (thm_main, cor_moments, cor_R4, Proposition 10.1, 10.2, Remark
+    10.3) against the paper have been performed (2026-12-25).
+    Reported clean rebuilds: lake build exit 0 (7423 jobs) and
+    lake build Challenge Solution exit 0 (7430 jobs), Challenge with
+    exactly 6 sorry warnings by design, Solution clean, no admit,
+    axiom or native_decide, and #print axioms for the main theorems
+    exactly [propext, Classical.choice, Quot.sound]. Local unsandboxed lake comparator acceptance passed on
+    2026-12-26 (exit 0, both nanoda and Lean default kernels
+    accepting: "Your solution is okay!"; see fidelity (6)). This is agent review and self-assessment, not
+    independent human peer review; the author's release decision is
+    still pending and nothing has been submitted anywhere.
+
+alignment:
+  namespace: "FourthMomentZ"
+  statements:
+    - source: "Section 1 definitions: P = q/phi(q), m_k(q;h), V_k(q;h), C_2, C_3, C_4, R_k(h), singular series Sg, Cayley set U"
+      lean: "FourthMomentZ.P, FourthMomentZ.m_moment, FourthMomentZ.V_moment, FourthMomentZ.C2, FourthMomentZ.C3, FourthMomentZ.C4, FourthMomentZ.R_full, FourthMomentZ.Sg_full, FourthMomentZ.cayleyU"
+      module: "FourthMomentZ.Defs"
+      status: "proved"
+      note: "Definitions only. V_moment = Re(V_moment_C); Sg_full in tprod form; cayleyU equivalent to U by theorem, not by definition."
+    - source: "Theorem thm:main: exact identity V_4 - 3 V_2^2 = h P^3 + 7 P^2 C_2 + 6 P C_3 + C_4, bounds |C_2| << h(1+log h)^2, |C_3| << h(1+log h)^48, |C_4| <<_eps h^(1+eps), consequent |V_4 - 3 V_2^2| <<_eps h P^3 + h^(1+eps), for q > 1, h >= 2"
+      lean: "FourthMomentZ.thm_main"
+      module: "FourthMomentZ.Main"
+      status: "proved"
+      note: "Conditional on hHB : HeathBrownBound alone (Heath-Brown cited, equation (5.1)); constants and exponents as in the paper."
+    - source: "Corollary cor:moments: m_4 = 3 m_2^2/q + O_eps(phi(q) h + q (phi(q)/q)^4 h^(1+eps))"
+      lean: "FourthMomentZ.cor_moments"
+      module: "FourthMomentZ.Main"
+      status: "proved"
+      note: "Conditional on hHB : HeathBrownBound alone."
+    - source: "Corollary cor:R4, first assertion: R_4(h) = 3 R_2(h)^2 + O_eps(h^(1+eps))"
+      lean: "FourthMomentZ.cor_R4 (first conjunct)"
+      module: "FourthMomentZ.Main"
+      status: "proved"
+      note: "Conditional on hHB : HeathBrownBound alone; does not use the MS04 R_2 asymptotic."
+    - source: "Corollary cor:R4, second assertion: R_4(h) = 3 (-h log h + A h)^2 + O_eps(h^(3/2+eps)), A = 2 - gamma - log 2pi"
+      lean: "FourthMomentZ.cor_R4 (second conjunct)"
+      module: "FourthMomentZ.Main"
+      status: "proved"
+      note: "Conditional on hHB : HeathBrownBound and on MS04R2Asymptotic (Montgomery-Soundararajan cited, equation (1.6)), the latter explicit inside the conjunction."
+    - source: "Theorem thm:fractions: four-fractions count <<_eps B^(1+eps), B = max_i Q_i prod_{j != i} n_j, no two terms cancelling"
+      lean: "FourthMomentZ.thm_fractions"
+      module: "FourthMomentZ.Lattice"
+      status: "proved"
+      note: "Conditional on hHB : HeathBrownBound alone. Not on the Challenge surface; in the library and used for thm_main."
+    - source: "Equation (5.1): Heath-Brown bound N^*(B) << B (log 2B)^7"
+      lean: "FourthMomentZ.HeathBrownBound, from FourthMomentZ.HeathBrownPrimitiveBound by FourthMomentZ.HeathBrownBound_of_primitive"
+      module: "FourthMomentZ.HeathBrown"
+      status: "literature-dependency"
+      note: "Cited external result, not proved here and never an axiom; enters only as the explicit hypothesis hHB. HeathBrownBound is the derived (5.1) form; the primitive cited bound and derivation are in HeathBrown.lean."
+    - source: "Equation (1.6): Montgomery-Soundararajan R_2 asymptotic"
+      lean: "FourthMomentZ.MS04R2Asymptotic"
+      module: "FourthMomentZ.Defs"
+      status: "literature-dependency"
+      note: "Cited external result, not proved here and never an axiom; used only for the second assertion of cor_R4."
+    - source: "Proposition 10.1 (prop:P3): V_4 - 3 V_2^2 = h P^3 + O_h(P^2) for squarefree q > 1"
+      lean: "FourthMomentZ.prop_P3"
+      module: "FourthMomentZ.Remarks"
+      status: "proved"
+      note: "Unconditional. The 'in particular' optimality sentence is not a separate formal statement."
+    - source: "Proposition 10.2 (prop:sharph): V_4 - 3 V_2^2 = h P^3 (1-pi)(1-6 pi (1-pi)) + 556 theta P^4 h^4 / y, existence of q with 2 <= P < 2 + 4/y, and V_4 - 3 V_2^2 <= -h for y >= 10^6 h^4"
+      lean: "FourthMomentZ.prop_sharph"
+      module: "FourthMomentZ.Remarks"
+      status: "proved"
+      note: "Unconditional, explicit constant 556 as in the paper. The 'in particular' optimality sentence is not a separate formal statement."
+    - source: "Remark 10.3 (rem:prime), main statement: prime p, h < p, u = (h/p)(1-h/p), m_2/p = u, m_4/p = u(1-3u), V_4 - 3 V_2^2 = (1-1/p)^(-4) u (1-6u), |V_4 - 3 V_2^2| <= 2"
+      lean: "FourthMomentZ.rem_prime"
+      module: "FourthMomentZ.Remarks"
+      status: "proved"
+      note: "Unconditional. The distribution sentence of the remark is not a separate formal statement."
+    - source: "Remark 10.3 companions: periodicity of the moments in h with period p and the bound for all h"
+      lean: "FourthMomentZ.rem_prime_m_periodic, FourthMomentZ.rem_prime_V_periodic, FourthMomentZ.rem_prime_bound_all"
+      module: "FourthMomentZ.Remarks"
+      status: "proved"
+      note: "Unconditional, in the library; outside the Challenge surface, inclusion is the leader's merge decision."
+    - source: "Remark 10.4: open problem (power-of-log bound in thm:fractions)"
+      lean: "not formalized"
+      module: "n/a"
+      status: "not-formalized"
+      note: "Open problem in the paper; declared out of scope in the Challenge header."
+    - source: "Remark 10.5: numerical observations"
+      lean: "not formalized"
+      module: "n/a"
+      status: "not-formalized"
+      note: "Numerical observations, not used in the proofs; declared out of scope in the Challenge header."
+
+acknowledgements: >-
+  Lean 4 and Mathlib (toolchain leanprover/lean4:v4.37.0-rc1, Mathlib
+  v4.37.0-rc1). Heath-Brown (2003) and Montgomery-Soundararajan (2004),
+  cited as explicit hypotheses as in the paper. The published
+  formalization (Zenodo 10.5281/zenodo.25560929), converted here to
+  Palomar form.
