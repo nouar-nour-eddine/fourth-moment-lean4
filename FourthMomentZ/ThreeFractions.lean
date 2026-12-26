@@ -1,14 +1,18 @@
-import FourthMomentZ.Defs
-import FourthMomentZ.Prelim
-import FourthMomentZ.Lattice
-import Mathlib.Tactic
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Data.Nat.Log
+module
+
+public import FourthMomentZ.Defs
+public import FourthMomentZ.Prelim
+public import FourthMomentZ.Lattice
+public import Mathlib.Tactic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Data.Nat.Log
+
+@[expose] public section
 
 /-!
-# Three Fractions (Sections 4 & 6)
+# Worker 3 Track: Three Fractions (Sections 4 & 6)
 
 Contains:
 - `lem_three` (\label{lem:three})
@@ -262,7 +266,7 @@ private lemma tf3_not_dvd_of_gcd {a : ℤ} {q r : ℕ} (hgcd : Int.gcd a q = 1)
   have h4 := hr.two_le
   omega
 
-/-- If `gcd(a0, q0) = 1` and the integer equation `hE` holds, a prime dividing `q0` divides `q1` or `q2`. -/
+/-- A prime dividing `q0` divides `q1` or `q2`, given the key equation. -/
 private lemma tf3_prime_dvd_two {a0 a1 a2 n : ℤ} {q0 q1 q2 r : ℕ}
     (hgcd : Int.gcd a0 q0 = 1)
     (hE : a0 * q1 * q2 + a1 * q0 * q2 + a2 * q0 * q1 = n * q0 * q1 * q2)
@@ -706,7 +710,7 @@ private lemma tf3_eps_mem {Qvec aL aR : Fin 3 → ℝ}
   rw [Finset.mem_Icc]
   constructor <;> omega
 
-/-- One `(n, class)` fiber, case `G01 ≤ G12`, where `G01 = 2 ^ e01` and `G12 = 2 ^ e12`. -/
+/-- One `(n, class)` fiber, case `G01 ≤ G12`. -/
 private lemma tf3_fiber_le (Qvec aL aR : Fin 3 → ℝ)
     (hQ : ∀ i, 1 ≤ Qvec i) (haL : ∀ i, -1 ≤ aL i) (haR : ∀ i, aR i ≤ 1)
     (hδ : ∀ i, 1 / Qvec i ≤ aR i - aL i)
@@ -1208,7 +1212,6 @@ private lemma tf3_fiber_ge (Qvec aL aR : Fin 3 → ℝ)
   ring
 
 
--- \label{lem:three}
 theorem lem_three
     (Qvec aL aR : Fin 3 → ℝ)
     (hQ : ∀ i, 1 ≤ Qvec i)
@@ -1469,7 +1472,7 @@ theorem lem_three
 
 /-! ## `lem_U3flat` -/
 
-/-! ## Log helpers and a min–max inequality -/
+/-! ## Log helpers -/
 
 private lemma tfU_log_two_pos : 0 < Real.log 2 :=
   Real.log_pos (by norm_num)
@@ -1686,7 +1689,7 @@ private lemma tfU_pow_pos (e : Fin 3 → ℕ) (i : Fin 3) : 0 < tfU_pow e i := b
 /-- The explicit finset version of the `lem_three` set for a block
 `blk = (e, f)`, with the interval condition written in naturals:
 `|b i| / q i ≤ min (1/2) (2 M i / Q i)` iff `2|b i| ≤ q i` and
-`|b i| * Q i ≤ 2 M i * q i`, where `Q i = tfU_pow e i` and `M i = tfU_pow f i`. -/
+`|b i| * Q i ≤ 2 M i * q i`. -/
 private def tfU_A (blk : (Fin 3 → ℕ) × (Fin 3 → ℕ)) :
     Finset ((Fin 3 → ℤ) × (Fin 3 → ℕ)) :=
   ((Fintype.piFinset fun i => Finset.Icc (-(tfU_pow blk.1 i : ℤ)) (tfU_pow blk.1 i)) ×ˢ
@@ -2307,7 +2310,6 @@ private lemma tfU_Blocks_card (Y : ℝ) :
 
 /-! ## Main theorem -/
 
--- \label{lem:U3flat}
 theorem lem_U3flat :
     ∃ C : ℝ, 0 < C ∧ ∀ (h : ℕ), 2 ≤ h → ∀ (Y : ℝ), 2 ≤ Y →
       U3_flat h Y ≤ C * (h : ℝ) * (Real.log (2 * Y)) ^ 16 := by
@@ -2612,7 +2614,7 @@ private lemma tfP_adm_prime_dvd_or {qvec : Fin 3 → ℕ} (hq : ∀ i, 1 ≤ qve
   · exact Or.inl hj
   · exact Or.inr (tfP_adm_prime_dvd_other hq hadm hij hil hjl hcover hp hpi hj)
 
-/-! ## Vanishing of a prime component -/
+/-! ## Non-admissible vectors contribute zero -/
 
 private lemma tfP_primeComp_eq_zero_iff {q p : ℕ} [NeZero q] (hqsf : Squarefree q)
     (hp : p ∈ q.primeFactors) (x : ZMod q) :
@@ -2670,8 +2672,6 @@ private lemma tfP_sol_facts {q : ℕ} [NeZero q] {qvec : Fin 3 → ℕ}
   unfold Fset at hi
   rw [Finset.mem_filter] at hi
   exact hi.2
-
-/-! ## Non-admissible vectors contribute zero -/
 
 private lemma tfP_S_eq_zero_of_not_adm {q h : ℕ} [NeZero q] (hqsf : Squarefree q)
     {qvec : Fin 3 → ℕ} (hqdvd : ∀ i, qvec i ∣ q) (hq2 : ∀ i, 2 ≤ qvec i)
@@ -3012,7 +3012,7 @@ private lemma tfP_tree_isTree {j m l : Fin 3}
     rw [hcard]
     simp
 
-/-! ## Case I: the box count for a shell -/
+/-! ## Case I: tfP_box qvec rvec count for a shell -/
 
 private lemma tfP_L_pos {qvec : Fin 3 → ℕ} (hq2 : ∀ i, 2 ≤ qvec i) :
     0 < L_vec qvec := by
@@ -3028,7 +3028,7 @@ private lemma tfP_L_pos {qvec : Fin 3 → ℕ} (hq2 : ∀ i, 2 ≤ qvec i) :
 private def tfP_bmap {q : ℕ} (qvec : Fin 3 → ℕ) (x : Fin 3 → ZMod q) (i : Fin 3) : ℤ :=
   tfP_srep (qvec i) (tfP_rep q (qvec i) (x i))
 
-/-- The box of signed representatives with sum `c`. -/
+/-- The tfP_box qvec rvec of signed representatives with sum `c`. -/
 private def tfP_box (qvec rvec : Fin 3 → ℕ) (c : ℝ) : Set (Fin 3 → ℤ) :=
   {a : Fin 3 → ℤ | (∀ i, |(a i : ℝ)| ≤ (qvec i : ℝ) / (rvec i : ℝ)) ∧
     ∑ i, (a i : ℝ) / (qvec i : ℝ) = c}
@@ -4771,7 +4771,6 @@ private lemma tfP_isolated_sum {Cflat : ℝ} (hCflat : 0 < Cflat)
 
 /-! ## Assembly -/
 
--- \label{prop:U3}
 theorem prop_U3 :
     ∃ C : ℝ, 0 < C ∧ ∀ (q h : ℕ) [NeZero q],
       1 < q → Squarefree q → 2 ≤ h →

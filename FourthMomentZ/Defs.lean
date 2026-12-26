@@ -1,30 +1,34 @@
-import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.Data.Nat.Totient
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Convex.Basic
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Topology.Instances.AddCircle.Defs
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.Data.Set.Card
+module
+
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Nat.Squarefree
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Topology.Instances.AddCircle.Defs
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.Data.Set.Card
+
+@[expose] public section
 
 /-!
 # Fourth Moment of Reduced Residues in Short Intervals — Core Definitions
 
-Mathematically faithful Lean 4 definitions for Nour Eddine Nouar's Zenodo paper
+Mathematically faithful Lean 4 definitions for Noureddine Nouar's Zenodo paper
 *The fourth moment of reduced residues in short intervals* (fourth_moment.tex).
 
-This file contains no `sorry`. It defines the interface shared by
-all the other files.
+This file contains zero sorrys and defines the frozen interface shared by
+all 6 worker tracks.
 -/
 
 open scoped BigOperators
@@ -96,7 +100,7 @@ noncomputable def V_moment_C (k q h : ℕ) : ℂ :=
         (fun a => (∑ i : Fin k, (a i : ℚ) / (qvec i : ℚ)).den = 1),
       ∏ i : Fin k, E_sum h ((avec i : ℝ) / (qvec i : ℝ))
 
-/-- Real-valued V_k(q; h): the real part of V_moment_C, which is real for q > 1, h ≥ 1 (`V_moment_C_eq_ofReal`). -/
+/-- Real-valued V_k(q; h) (real part of V_moment_C; proved real in Lemma lem:Y). -/
 noncomputable def V_moment (k q h : ℕ) : ℝ :=
   (V_moment_C k q h).re
 
@@ -115,16 +119,16 @@ noncomputable def Sg_q (D : Finset ℤ) (q : ℕ) : ℝ :=
 noncomputable def Sg0_q (D : Finset ℤ) (q : ℕ) : ℝ :=
   ∑ J ∈ D.powerset, (-1 : ℝ) ^ (D.card - J.card) * Sg_q J q
 
-/-- Tuple version ν_p(D_J) for not necessarily distinct d : Fin k → ℤ (Section 9). -/
+/-- Tuple version ν_p(D_J) for not necessarily distinct d : Fin k → ℤ (Section 8). -/
 def nu_p_tuple {k : ℕ} (p : ℕ) (d : Fin k → ℤ) (J : Finset (Fin k)) : ℕ :=
   (J.image (fun i => (d i : ZMod p))).card
 
-/-- Tuple version 𝔖(D_J; q) (Section 9). -/
+/-- Tuple version 𝔖(D_J; q) (Section 8). -/
 noncomputable def Sg_tuple_q {k : ℕ} (d : Fin k → ℤ) (J : Finset (Fin k)) (q : ℕ) : ℝ :=
   ∏ p ∈ q.primeFactors,
     (1 - (1 : ℝ) / (p : ℝ)) ^ (-(J.card : ℤ)) * (1 - (nu_p_tuple p d J : ℝ) / (p : ℝ))
 
-/-- Tuple version 𝔖_0(D; q) (Section 9). -/
+/-- Tuple version 𝔖_0(D; q) (Section 8). -/
 noncomputable def Sg0_tuple_q {k : ℕ} (d : Fin k → ℤ) (q : ℕ) : ℝ :=
   ∑ J : Finset (Fin k), (-1 : ℝ) ^ (k - J.card) * Sg_tuple_q d J q
 
@@ -149,7 +153,7 @@ noncomputable def R_q (k h q : ℕ) : ℝ :=
 noncomputable def R_full (k h : ℕ) : ℝ :=
   ∑ d ∈ distinctTuples k h, Sg0_full (Finset.univ.image d)
 
-/-- Connected sum C_2(h; q) of equation (1.5); `C3` and `C4` below are C_3(h; q) and C_4(h; q). -/
+/-- Connected sums C_2(h; q), C_3(h; q), C_4(h; q) from equation (1.5). -/
 noncomputable def C2 (h q : ℕ) : ℝ :=
   R_q 2 h q - (h : ℝ)
 
@@ -167,7 +171,7 @@ def primorial (X : ℕ) : ℕ :=
 def truncMod (q h : ℕ) : ℕ :=
   ∏ p ∈ q.primeFactors.filter (fun p => p ≤ h ^ 5), p
 
-/-! ## Section 2: Circle norm, weight F, finite group G = (1/q)ℤ/ℤ, solutions and graph -/
+/-! ## Section 2: Circle norm, weight F, finite group G = (1/q)ℤ/ℤ, solutions, graph & shells -/
 
 /-- Distance from a real number x to the nearest integer: ‖x‖. -/
 noncomputable def distToInt (x : ℝ) : ℝ :=
@@ -252,7 +256,7 @@ noncomputable def rho (q : ℕ) [NeZero q] (t : ZMod q) : ℝ :=
     (1 / ((Nat.totient u₁ : ℝ) * (Nat.totient u₂ : ℝ))) *
     (((Fset q u₁ ×ˢ Fset q u₂).filter (fun p => p.1 + p.2 = t)).card : ℝ)
 
-/-! ## Sections 4–7: Small-denominator sums, Cayley's cubic surface, the two hypotheses taken from the literature, U_3, T_D, and partition types -/
+/-! ## Sections 4–7: Small-denominator sums, Cayley's cubic surface, U_3, T_D, and partition types -/
 
 /-- U_3^♭(Y) from Section 4 (Lemma lem:U3flat): sum over reduced triples with squarefree 1 < q_i ≤ Y. -/
 noncomputable def U3_flat (h : ℕ) (Y : ℝ) : ℝ :=
@@ -285,9 +289,9 @@ noncomputable def cayleyCountAll (B : ℝ) : ℕ :=
   ((Fintype.piFinset (fun _ : Fin 4 =>
       Finset.Icc (-(Int.floor B)) (Int.floor B))).filter cayleyU).card
 
-/-- The bound (5.1) of Section 5, which follows from the theorem of Heath-Brown (2003) cited there:
-N^*(B) ≪ B (log 2B)^7 for B ≥ 1. It is a hypothesis of the theorems, not an axiom;
-`HeathBrown.lean` derives it from the cited bound for primitive points. -/
+/-- External theorem cited in Section 5, equation (5.1) (Heath-Brown 2003):
+N^*(B) ≪ B (log 2B)^7 for B ≥ 1. Passed as an explicit hypothesis so the entire
+project remains strictly free of non-standard axioms. -/
 def HeathBrownBound : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 1 ≤ B →
     (cayleyCountAll B : ℝ) ≤ C * B * (Real.log (2 * B)) ^ 7
@@ -309,7 +313,7 @@ noncomputable def U3 (q h : ℕ) [NeZero q] : ℝ :=
 def D_set (q : ℕ) : Finset (Fin 4 → ℕ) :=
   (Fintype.piFinset (fun _ : Fin 4 => q.divisors.erase 1)).filter Function.Injective
 
-/-- T_D(q) from Section 1 (1.7) and Section 7. -/
+/-- T_D(q) from Section 1 (1.9) and Section 6. -/
 noncomputable def T_D (q h : ℕ) [NeZero q] : ℝ :=
   ∑ qvec ∈ D_set q, lambda_vec qvec * S_weight q h qvec
 
@@ -339,7 +343,7 @@ noncomputable def Sigma22 (q h : ℕ) [NeZero q] : ℂ :=
     (∏ i : Fin 4, ((moebius (qvec i) : ℂ) / (Nat.totient (qvec i) : ℂ))) *
     ∑ x ∈ Sol q qvec, ∏ i : Fin 4, E_circle h (zmodToCircle q (x i))
 
-/-! ## Section 9: Probabilistic notation on ℤ/qℤ -/
+/-! ## Section 8: Probabilistic notation on ℤ/qℤ -/
 
 /-- Random variable Y_d(n) = P(q) · 1_{(n+d, q)=1} - 1 on ZMod q. -/
 noncomputable def Y_rv (q : ℕ) (d : ℤ) (n : ZMod q) : ℝ :=

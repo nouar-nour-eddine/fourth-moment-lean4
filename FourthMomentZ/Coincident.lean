@@ -1,24 +1,28 @@
-import FourthMomentZ.Defs
-import FourthMomentZ.Prelim
-import FourthMomentZ.ThreeFractions
-import FourthMomentZ.DistinctFour
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+module
+
+public import FourthMomentZ.Defs
+public import FourthMomentZ.Prelim
+public import FourthMomentZ.ThreeFractions
+public import FourthMomentZ.DistinctFour
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+@[expose] public section
 
 /-!
-# Coincident Denominators & First Bound (Section 8 / `sec:proof`)
+# Worker 5 Track: Coincident Denominators & First Bound (Section 7 / \`sec:proof\`)
 
 Contains:
-- `lem_coinc` (\label{lem:coinc})
-- `lem_22` (\label{lem:22})
-- `prop_old` (\label{prop:old})
+- \`lem_coinc\` (\label{lem:coinc})
+- \`lem_22\` (\label{lem:22})
+- \`prop_old\` (\label{prop:old})
 -/
 
 open scoped BigOperators
 
 namespace FourthMomentZ
 
-/-! ## Private helpers for this file -/
+/-! ## Private helpers for the coincident track -/
 
 open Finset in
 /-- Bound a sum by an injective reindexing into a larger finset. -/
@@ -726,7 +730,7 @@ private theorem coinc_isType22_of_pair {v : Fin 4 → ℕ}
       rw [hf]
       decide
 
-/-- The diagonal Euler-product bound `36 h P^16` (equation (8.1) of the paper). -/
+/-- The diagonal Euler-product bound `36 h P^16` (equation (diag) in the paper). -/
 private theorem coinc_diag_euler_le {q h : ℕ} [NeZero q] (hq1 : 1 < q)
     (hsf : Squarefree q) (hh : 2 ≤ h) :
     (∑ d ∈ q.divisors.erase 1,
@@ -1571,8 +1575,6 @@ private theorem coinc_coincSum_le_six_C01 {q h : ℕ} [NeZero q] :
         rw [Finset.sum_const, show coinc_perms.toFinset.card = 6 from by decide]
         simp [nsmul_eq_mul]
 
-/-! ## `lem_coinc` -/
-
 -- \label{lem:coinc}
 theorem lem_coinc :
     (∀ (q h : ℕ) [NeZero q], 1 < q → Squarefree q → 2 ≤ h →
@@ -1870,9 +1872,7 @@ private theorem coinc_circle_natCast_mul {q d a : ℕ} [NeZero q] (hdvd : d ∣ 
   push_cast
   field_simp
 
-/-- An element `x` of `ZMod q` with `den q x = d > 1` as a reduced fraction `a / d`,
-`a = x.val / (q / d)`: `1 ≤ a < d`, `a` is coprime to `d`, `x = (q / d) * a`, and
-`E_circle` at `x` is `E_sum` at `a / d`. -/
+/-- Coordinates of a solution, read as reduced fractions. -/
 private theorem coinc_coord_of_den {q d h : ℕ} [NeZero q] (hdvd : d ∣ q)
     (hd : 1 < d) {x : ZMod q} (hden : den q x = d) :
     1 ≤ x.val / (q / d) ∧ x.val / (q / d) < d
@@ -3201,8 +3201,6 @@ private theorem coinc_pat_offdiag_le {q h : ℕ} [NeZero q] (hq1 : 1 < q)
           · exact le_rfl
     _ ≤ 384 * (2 + Real.log h) ^ 2 * (h : ℝ) * (P q) ^ 8 := htarget
 
-/-! ## `lem_22` -/
-
 -- \label{lem:22}
 theorem lem_22 {q h : ℕ} [NeZero q] (hq1 : 1 < q) (hqsf : Squarefree q) (hh : 2 ≤ h) :
     ‖Sigma22 q h - 3 * (V_moment_C 2 q h) ^ 2‖ ≤
@@ -3620,8 +3618,6 @@ private theorem coinc_V_rad {k q h : ℕ} (hq1 : 1 < q) :
       rw [hmu]
       simp
     rw [hcoeff, zero_mul]
-
-/-! ## `prop_old` -/
 
 -- \label{prop:old}
 theorem prop_old (hHB : HeathBrownBound) :

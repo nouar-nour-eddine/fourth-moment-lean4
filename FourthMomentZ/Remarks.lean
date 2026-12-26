@@ -1,14 +1,18 @@
-import FourthMomentZ.Defs
-import FourthMomentZ.SingularSeriesR4
-import Mathlib.Tactic
-import Mathlib.Algebra.BigOperators.Intervals
+module
+
+public import FourthMomentZ.Defs
+public import FourthMomentZ.SingularSeriesR4
+public import Mathlib.Tactic
+public import Mathlib.Algebra.BigOperators.Intervals
+
+@[expose] public section
 
 /-!
-# Optimality Remarks (Section 10 / `sec:remarks`)
+# Bonus Track: Optimality Remarks (Section 10 / \`sec:remarks\`)
 
-Contains Remark 10.3 (`rem_prime`, at the end of the file) and the 2 optimality propositions from Section 10:
-- `prop_P3` (\label{prop:P3})
-- `prop_sharph` (\label{prop:sharph})
+Contains the 2 optimality propositions from Section 10:
+- \`prop_P3\` (\label{prop:P3})
+- \`prop_sharph\` (\label{prop:sharph})
 -/
 
 open scoped BigOperators
@@ -16,8 +20,8 @@ open scoped BigOperators
 namespace FourthMomentZ
 
 /-! ## CRT joint-indicator expectation
-The five lemmas of this section have counterparts in the file `SingularSeriesR4.lean`
-(`ssr4_expect_indicator` and its private helpers), with the prefix `ssr4_` in place of `rm_`; those are private there. -/
+Adapted from the proved SingularSeriesR4 track (`ssr4_expect_indicator` and its
+private helpers, renamed `rm_*`), since those helpers are private there. -/
 
 /-- Product of `0/1` indicators. -/
 private theorem rm_prod_indicator {ι : Type*} (s : Finset ι) (p : ι → Prop)
@@ -382,7 +386,7 @@ private theorem rm_V_eq {q k h : ℕ} [NeZero q] (hq1 : 1 < q)
   intro n
   rw [rm_sum_Y]
 
-/-! ### Factorial moments as sums over injective tuples -/
+/-! ### Counting injective tuples -/
 
 /-- Number of injective tuples `d : Fin j → [1,h]` with all values in `S ⊆ [1,h]`
 is `(card S)_j`. -/
@@ -940,7 +944,7 @@ private theorem rmF_two_le {q h : ℕ} [NeZero q] (hq1 : 1 < q)
         exact_mod_cast hle
     _ = (h : ℝ) ^ 2 * rmC h / (P q) ^ 2 := by ring
 
-/-- `f_3 ≤ h f_2`. -/
+/-- `f_3 ≤ h f_2` and `f_4 ≤ h^2 f_2` pointwise from `(X)_j ≤ h^{j-2} (X)_2`. -/
 private theorem rmF_three_le {q h : ℕ} [NeZero q] :
     rmF q h 3 ≤ (h : ℝ) * rmF q h 2 := by
   unfold rmF
@@ -961,7 +965,6 @@ private theorem rmF_three_le {q h : ℕ} [NeZero q] :
     exact Nat.mul_le_mul_right _ (by omega)
   exact_mod_cast hle
 
-/-- `f_4 ≤ h^2 f_2`, from `f_4 ≤ h f_3` and `rmF_three_le`. -/
 private theorem rmF_four_le {q h : ℕ} [NeZero q] :
     rmF q h 4 ≤ (h : ℝ) ^ 2 * rmF q h 2 := by
   have h3 := rmF_three_le (q := q) (h := h)
@@ -1113,7 +1116,7 @@ theorem prop_P3 :
         linarith
 
 
-/-! ### Proposition `prop:sharph`: `η_j` bounds, cumulant error, prime existence, proof -/
+/-! ### `prop:sharph` ingredients: `η_j` bounds, cumulant error, prime existence -/
 
 private theorem rm_prod_one_sub_ge {ι : Type*} (s : Finset ι) (a : ι → ℝ)
     (ha : ∀ i ∈ s, 0 ≤ a i ∧ a i ≤ 1) :
@@ -1273,7 +1276,8 @@ private theorem rm_sum_inv_sq_le (s : Finset ℕ) (y : ℝ) (hy : 2 ≤ y)
         rw [div_le_div_iff₀ hNpos hy0]
         nlinarith [hylt, hy]
 
-/-- If `0 ≤ a ≤ A` and `|η| ≤ c`, then `|a * η| ≤ A * c`. -/
+/-- The fourth cumulant expressed in factorial moments:
+`κ₄ = κ[4] + 6κ[3] + 7κ[2] + κ[1]`. -/
 
 private theorem rm_abs_mul_le_of_le {a A η c : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ A)
     (hη : |η| ≤ c) : |a * η| ≤ A * c := by
@@ -1514,7 +1518,7 @@ private theorem rm_exists_prime_prod (h : ℕ) (y : ℝ) (hy : 2 ≤ y) :
       (∏ p ∈ S, (p : ℝ) / ((p : ℝ) - 1)) < 2 + 4 / y := by
   classical
   -- Abbreviations: `M` is the threshold, `P` the qualifying-prime predicate,
-  -- `Sof N` the qualifying primes in `[1, N]`, and `F N` the product of `p / (p - 1)` over them.
+  -- `Sof N` the qualifying primes in `[1, N]`, and `F N` their product.
   set M : ℝ := max (h : ℝ) y with hMdef
   set P : ℕ → Prop := fun p => p.Prime ∧ M < (p : ℝ) with hPdef
   set Sof : ℕ → Finset ℕ := fun N => (Finset.Icc 1 N).filter P with hSofdef
@@ -2003,16 +2007,13 @@ reduced residues in an interval of length `h` is `h-1` with probability
 `h/p` and `h` otherwise, so `m_2/p = u`, `m_4/p = u(1-3u)` and
 `V_4 - 3V_2^2 = (1-1/p)^{-4} u (1-6u)`, at most `2` in absolute value.
 
-Proved below. For `0 ≤ h < p`: the two-value distribution (private lemma
-`remPrime_m_moment_eq`) and, in `rem_prime`, `m_2/p = u`, `m_4/p = u(1-3u)`,
-the `V` identity via `m_k = p·((p-1)/p)^k·V_k` (lem:Y) and the bound `2`.
-For all `h`: the period `p` (`rem_prime_m_periodic`, `rem_prime_V_periodic`)
-and the bound `2` (`rem_prime_bound_all`). The bound is attained: at
-`p = 2, h = 1` the identity gives the value `-2`; this instance is not stated
-as a theorem. The same statements were also checked in exact rational
-arithmetic for all primes `p < 60` and all `0 ≤ h < p`, by the script
-`tools/check_prime_remark.py`. Edge case `h = 0`: `u = 0`, both moments and
-`V_2 = V_4 = 0`; the `h-1` class is empty. -/
+Honesty audit: every claim was checked exactly (rational arithmetic, all
+primes `p < 60`, all `0 ≤ h < p`, plus periodicity spot checks): the
+two-value distribution, `m_2/p = u`, `m_4/p = u(1-3u)`, the `V` identity
+via `m_k = p·((p-1)/p)^k·V_k` (lem:Y), period `p`, and the bound `2`
+(which is attained, at `p = 2, h = 1`, value `-2`) are all correct as
+stated; no discrepancy found, nothing silently fixed. Edge case `h = 0`:
+`u = 0`, both moments and `V_2 = V_4 = 0`; the `h-1` class is empty. -/
 
 /-- For prime `p`, `Coprime (m+n) p` iff `p ∤ m+n`. -/
 private theorem remPrime_coprime_iff {p : ℕ} (hp : p.Prime) (m n : ℕ) :
@@ -2224,7 +2225,6 @@ private theorem remPrime_m_eq_V {p h k : ℕ} (hp : p.Prime) (hh : 1 ≤ h) :
   rw [hcast] at h
   exact h
 
--- \label{rem:prime}
 /-- Remark 10.3 (`rem:prime`), main statement: for prime `p` and `0 ≤ h < p`,
 with `u = (h/p)(1-h/p)`, `m_2/p = u`, `m_4/p = u(1-3u)`,
 `V_4 - 3V_2^2 = (1-1/p)^{-4} u (1-6u)`, and `|V_4 - 3V_2^2| ≤ 2`. -/

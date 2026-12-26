@@ -1,23 +1,26 @@
-import FourthMomentZ.Defs
-import FourthMomentZ.Prelim
-import FourthMomentZ.ThreeFractions
-import FourthMomentZ.Coincident
-import FourthMomentZ.SingularSeriesR4
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.AbelSummation
-import Mathlib.NumberTheory.SumPrimeReciprocals
-import Mathlib.Algebra.BigOperators.Intervals
+module
+
+public import FourthMomentZ.Defs
+public import FourthMomentZ.Prelim
+public import FourthMomentZ.ThreeFractions
+public import FourthMomentZ.Coincident
+public import FourthMomentZ.SingularSeriesR4
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.AbelSummation
+public import Mathlib.NumberTheory.SumPrimeReciprocals
+public import Mathlib.Algebra.BigOperators.Intervals
+
+@[expose] public section
 
 /-!
-# Final Assembly: Main Theorem & Corollaries (Section 1 / Section 9)
+# Final Assembly: Main Theorem & Corollaries (Section 1 / Section 8)
 
 Contains:
 - `thm_main` (\label{thm:main})
 - `cor_moments` (\label{cor:moments})
 - `cor_R4` (\label{cor:R4})
-- `V_moment_C_eq_ofReal`, at the end of the file: the sum (1.1) is real for `q > 1`, `h ≥ 1`
 -/
 
 open scoped BigOperators
@@ -29,8 +32,8 @@ namespace FourthMomentZ
 
 /-! ## The radical of `q`
 
-The radical is defined here as the product `∏ p ∈ q.primeFactors, p`, and
-Mathlib's `UniqueFactorizationMonoid.radical` is not used. For this product Mathlib provides
+Mathlib (this version) has no `Nat.radical`; the radical is
+`∏ p ∈ q.primeFactors, p`, for which Mathlib provides
 `Nat.primeFactors_prod_primeFactors`, `Nat.squarefree_prod_primeFactors`
 and `Nat.prod_primeFactors_dvd`. -/
 
@@ -68,7 +71,7 @@ private theorem main_one_lt_radical {q : ℕ} (hq : 1 < q) : 1 < main_radical q 
   have hp2 : 2 ≤ p := hp.two_le
   omega
 
-/-- A squarefree divisor of `q ≠ 0` divides the radical of `q`. -/
+/-- A squarefree divisor of `q` divides the radical of `q`. -/
 private theorem main_dvd_radical_of_squarefree_dvd {d q : ℕ} (hd : Squarefree d)
     (hdq : d ∣ q) (hq : q ≠ 0) : d ∣ main_radical q := by
   rw [← main_radical_eq_self_of_squarefree hd]
@@ -190,7 +193,7 @@ private theorem main_V_moment_radical (k q h : ℕ) :
   unfold V_moment
   rw [main_V_moment_C_radical]
 
-/-! ## `m_moment`: reduction to the radical with multiplicity `q / main_radical q` -/
+/-! ## `m_moment`: reduction to the radical with multiplicity `q / radical q` -/
 
 private theorem main_coprime_radical_iff {x q : ℕ} (hx : x ≠ 0) (hq : q ≠ 0) :
     Nat.Coprime x q ↔ Nat.Coprime x (main_radical q) := by
@@ -297,10 +300,7 @@ private theorem main_m_moment_radical {k q h : ℕ} (hq : 0 < q) :
           (by exact_mod_cast main_radical_ne_zero q)]
 
 
-/-! ## Bridges: `|V_3| ≤ U3` and bounds for `V_2`
-
-The private lemmas of this section before `main_abs_V3_le_U3` have counterparts in
-`Coincident.lean`, with the prefix `coinc_` in place of `main_`; those are private there. -/
+/-! ## Bridges: |V_3| ≤ U3 and V_2 bounds (adapted from Coincident helpers) -/
 
 
 open Finset in
@@ -828,9 +828,7 @@ private theorem main_circle_natCast_mul {q d a : ℕ} [NeZero q] (hdvd : d ∣ q
   push_cast
   field_simp
 
-/-- An element `x` of `ZMod q` with `den q x = d > 1` as a reduced fraction `a / d`,
-`a = x.val / (q / d)`: `1 ≤ a < d`, `a` is coprime to `d`, `x = (q / d) * a`, and
-`E_circle` at `x` is `E_sum` at `a / d`. -/
+/-- Coordinates of a solution, read as reduced fractions. -/
 private theorem main_coord_of_den {q d h : ℕ} [NeZero q] (hdvd : d ∣ q)
     (hd : 1 < d) {x : ZMod q} (hden : den q x = d) :
     1 ≤ x.val / (q / d) ∧ x.val / (q / d) < d
@@ -1375,7 +1373,7 @@ section Estimates
 open Finset
 
 
-/-! ### `truncMod` and `primorial`: basic facts -/
+/-! ## 1. truncMod / primorial basics -/
 
 private theorem main_squarefree_prod_primes {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime) :
     Squarefree (∏ p ∈ s, p) :=
@@ -1440,7 +1438,7 @@ private theorem main_one_lt_primorial {h : ℕ} (hh : 2 ≤ h) : 1 < primorial (
   have := Nat.le_of_dvd hpos hdvd
   omega
 
-/-! ### Small `rpow` helpers -/
+/-! ## 4. Small rpow helpers (stated early; used below) -/
 
 private theorem main_rpow_one_add {x : ℝ} (hx : 0 < x) (ε : ℝ) :
     x ^ (1 + ε) = x * x ^ ε := by
@@ -1457,11 +1455,12 @@ private theorem main_one_le_nat_rpow {h : ℕ} (hh : 1 ≤ h) {ε : ℝ} (hε : 
     1 ≤ (h : ℝ) ^ ε :=
   main_one_le_rpow (by exact_mod_cast hh) hε
 
+/-! ## 3. Log absorption -/
 
-/-! ### Mertens-type bound.
+/-! ## 2. Mertens-type bound.
 
-No Mertens theorem is taken from Mathlib. The upper-bound halves are proved here: the first
-theorem from Chebyshev's bound for `ψ`, the second from the first by partial summation. -/
+Mathlib has no Mertens theorem; we prove the needed upper bound via
+Mertens' first theorem (upper bound) + discrete partial summation. -/
 
 /-- Telescoping over `Icc 2 (x-1)`. -/
 private theorem main_sum_Icc_sub_telescope (f : ℕ → ℝ) {x : ℕ} (hx : 2 ≤ x) :
@@ -1789,7 +1788,7 @@ private theorem main_sum_prime_recip_le {x : ℕ} (hx : 2 ≤ x) :
   have htwo : 2 * C0 / Real.log 2 = C0 / Real.log 2 + C0 / Real.log 2 := by ring
   linarith [hfirst, hdiff, htwo]
 
-/-- The product of `p / (p - 1)` over a set of primes `≤ x` is `O(log x)`, with explicit constant. -/
+/-- Product over a set of primes `≤ x` is `O(log x)`, with explicit constant. -/
 private theorem main_prod_prime_ratio_le {S : Finset ℕ} {x : ℕ} (hx : 2 ≤ x)
     (hS : ∀ p ∈ S, p.Prime ∧ p ≤ x) :
     ∏ p ∈ S, (p : ℝ) / ((p : ℝ) - 1)
@@ -2550,8 +2549,6 @@ private theorem main_C_bounds_sqfree (hHB : HeathBrownBound)
             positivity
           nlinarith [mul_le_mul_of_nonneg_right h1 hpos]
 
-/-! ## The main theorem and its corollaries -/
-
 -- \label{thm:main}
 set_option maxHeartbeats 800000 in
 set_option maxRecDepth 8192 in
@@ -3122,20 +3119,5 @@ theorem cor_R4 (hHB : HeathBrownBound) :
         rwa [e] at h
     _ = (C1 + 3 * Cm ^ 2 + 6 * Cm * K0 * Ca)
           * (h : ℝ) ^ ((3 : ℝ) / 2 + ε) := by ring
-
-
-/-! ## The sum (1.1) is real -/
-
-/-- For `q > 1` and `h ≥ 1` the sum (1.1), `V_moment_C k q h`, is real: it is equal to its real
-part `V_moment k q h`. So nothing is lost when the statements are written with
-`V_moment`. -/
-theorem V_moment_C_eq_ofReal {q : ℕ} (hq : 1 < q) (k : ℕ) {h : ℕ} (hh : 1 ≤ h) :
-    V_moment_C k q h = ((V_moment k q h : ℝ) : ℂ) := by
-  have hr1 : 1 < main_radical q := main_one_lt_radical hq
-  have hrsf : Squarefree (main_radical q) := main_squarefree_radical q
-  have : NeZero (main_radical q) := ⟨main_radical_ne_zero q⟩
-  have hY := (lem_Y hr1 hrsf).2.2.1 k h hh
-  unfold V_moment
-  rw [main_V_moment_C_radical, hY, Complex.ofReal_re]
 
 end FourthMomentZ

@@ -1,18 +1,19 @@
-import FourthMomentZ.Prelim
-import Mathlib.NumberTheory.SumPrimeReciprocals
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
+module
+
+public import FourthMomentZ.Prelim
+public import Mathlib.NumberTheory.SumPrimeReciprocals
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+
+@[expose] public section
 
 /-!
-# Sums of Singular Series, Identities & Truncation (Section 9 / `sec:R4`)
+# Worker 6 Track: Sums of Singular Series, Identities & Truncation (Section 8 / \`sec:R4\`)
 
-Contains the 4 lemmas from Section 9:
-- `lem_Y` (\label{lem:Y})
-- `lem_identity` (\label{lem:identity})
-- `lem_cumulant` (\label{lem:cumulant})
-- `lem_trunc` (\label{lem:trunc})
-
-At the end of the file: for a set `J` of at most four integers, the product that
-defines `Sg_full J` converges (`Sg_full_multipliable`, `Sg_q_primorial_tendsto_Sg_full`).
+Contains the 4 lemmas from Section 8:
+- \`lem_Y\` (\label{lem:Y})
+- \`lem_identity\` (\label{lem:identity})
+- \`lem_cumulant\` (\label{lem:cumulant})
+- \`lem_trunc\` (\label{lem:trunc})
 -/
 
 open scoped BigOperators
@@ -864,8 +865,8 @@ private theorem ssr4_Y_fourier {q : ℕ} [NeZero q] (hq1 : 1 < q)
     push_cast
     ring
 
-/-- The sum of an additive character over `ZMod q` is `q` if the
-rational frequency is an integer, and `0` otherwise. -/
+/-- Averaging an additive character over `ZMod q`: it survives iff the
+rational frequency is an integer. -/
 private theorem ssr4_sum_eExp_val {q k : ℕ} [NeZero q]
     (qvec : Fin k → ℕ) (hqvec : ∀ i, qvec i ∣ q) (avec : Fin k → ℕ) :
     (∑ n : ZMod q, eExp ((n.val : ℝ) * (∑ i, (avec i : ℝ) / (qvec i : ℝ))))
@@ -2005,8 +2006,6 @@ private theorem ssr4_R_formulas {q h : ℕ} [NeZero q] (hq1 : 1 < q)
     simp only [ssr4_E_add, ssr4_E_mul_const, ssr4_E_const, hEW4, hEW3, hEW2, hEW]
     ring
 
-/-! ## `lem_identity` and `lem_cumulant` -/
-
 -- \label{lem:identity}
 theorem lem_identity {q h : ℕ} (hq1 : 1 < q) (hqsf : Squarefree q) (hh : 1 ≤ h) :
     (R_q 2 h q = V_moment 2 q h - (P q - 1) * (h : ℝ)) ∧
@@ -2637,7 +2636,7 @@ private theorem ssr4_truncMod_primorial {y h : ℕ} (hy : h ^ 5 ≤ y) :
   · rintro ⟨⟨⟨h1, -⟩, hp⟩, hle⟩; exact ⟨⟨h1, hle⟩, hp⟩
   · rintro ⟨⟨h1, hle⟩, hp⟩; exact ⟨⟨⟨h1, le_trans hle hy⟩, hp⟩, hle⟩
 
-/-- `Sg_q J 1 = 1`: the product over the prime factors of `1` is empty. -/
+/-- `Sg_q J q = Sg_q J (truncMod q h) * (tail product over p ∣ q, p > h^5)`. -/
 
 private theorem ssr4_Sg_q_one (J : Finset ℤ) : Sg_q J 1 = 1 := by
   unfold Sg_q
@@ -2671,7 +2670,7 @@ private theorem ssr4_R_q_one {k h : ℕ} (hk : 1 ≤ k) : R_q k h 1 = 0 := by
   refine ⟨d ⟨0, hk⟩, ?_⟩
   simp
 
-/-! ### The first bound: number of tuples and the numerical constant -/
+/-! ### Lemma A: product of `p/(p-1)` over distinct naturals `≥ 2` -/
 
 
 private theorem ssr4_distinctTuples_card_le (k h : ℕ) :
@@ -2719,7 +2718,7 @@ private theorem ssr4_numeric {h k : ℕ} (hh : 2 ≤ h) (hk : k ≤ 4) :
   exact mul_le_mul_of_nonneg_right h18 (pow_nonneg (by linarith) _)
 
 /-- First bound of `lem_trunc` with `C = 16 * 2^4 * 18^3`, for every `q`
-(no squarefreeness needed); the bad primes are counted in the proof of `ssr4_Sg_le`. -/
+(no squarefreeness needed), conditional only on the bad-prime count. -/
 
 private theorem ssr4_R_trunc_le {h k : ℕ} (hh : 2 ≤ h) (hk : k ≤ 4) (q : ℕ) :
     |R_q k h q - R_q k h (truncMod q h)| ≤
@@ -2801,7 +2800,7 @@ private theorem ssr4_R_trunc_le {h k : ℕ} (hh : 2 ≤ h) (hk : k ≤ 4) (q : �
           (1 + Real.log h) ^ (k - 1) := ssr4_numeric hh hk
 
 
-/-! ### Limit: `Sg_q J (primorial y) → Sg_full J`, hence the bound for `R_full` -/
+/-! ### Limit: `Sg_q J (primorial y) → Sg_full J`, hence the third bound -/
 
 
 private theorem ssr4_fac_sub_one_abs_le {J : Finset ℤ} {h p : ℕ} (hp : p.Prime)
@@ -2923,8 +2922,8 @@ private theorem ssr4_tendsto_R_primorial {k h : ℕ} (hk : k ≤ 4) :
       _ ≤ 4 := hk
   exact Filter.Tendsto.const_mul _ (ssr4_tendsto_Sg_primorial hJsub hJcard)
 
-/-- The bound for `R_full` in `lem_trunc`, obtained as `y` tends to infinity
-(from the first bound applied to `q = primorial y`, `y ≥ h^5`). -/
+/-- Third bound of `lem_trunc`, conditional only on the bad-prime count
+(through the first bound applied to `q = primorial y`, `y ≥ h^5`). -/
 
 private theorem ssr4_R_full_le {h k : ℕ} (hh : 2 ≤ h) (hk : k ≤ 4) :
     |R_full k h - R_q k h (primorial (h ^ 5))| ≤
@@ -2940,7 +2939,7 @@ private theorem ssr4_R_full_le {h k : ℕ} (hh : 2 ≤ h) (hk : k ≤ 4) :
   rwa [ssr4_truncMod_primorial hy] at hfirst
 
 
-/-! ### `lem_trunc` -/
+/-! ### The bad-prime count: `|bad| ≤ 18 log h` -/
 
 -- \label{lem:trunc}
 theorem lem_trunc :
@@ -2959,27 +2958,5 @@ theorem lem_trunc :
   exact ⟨fun q _ _ => ssr4_R_trunc_le hh hk4 q,
     ssr4_R_q_one hk1,
     ssr4_R_full_le hh hk4⟩
-
-
-/-! ## The infinite product in `Sg_full` converges -/
-
-/-- The product over all primes that defines `Sg_full J` converges: for a set `J`
-of at most four integers of `[1, h]`, the family of its factors is multipliable.
-So `∏'` in `Sg_full J` is the value of a convergent product, and not the value `1`
-that Lean gives to a product that does not converge. These are the sets `J` that
-occur in `R_full k h` for `k ≤ 4`. -/
-theorem Sg_full_multipliable {J : Finset ℤ} {h : ℕ}
-    (hJ : J ⊆ Finset.Icc (1 : ℤ) (h : ℤ)) (hcard : J.card ≤ 4) :
-    Multipliable (fun p : Nat.Primes =>
-      (1 - (1 : ℝ) / ((p : ℕ) : ℝ)) ^ (-(J.card : ℤ)) * (1 - (nu_p p J : ℝ) / ((p : ℕ) : ℝ))) :=
-  ssr4_multipliable_fac hJ hcard
-
-/-- `Sg_full J` is the limit of the products over the primes up to `y`:
-`Sg_q J (primorial y)`, where `primorial y` is the product of the primes up to `y`,
-tends to `Sg_full J` as `y` tends to infinity. -/
-theorem Sg_q_primorial_tendsto_Sg_full {J : Finset ℤ} {h : ℕ}
-    (hJ : J ⊆ Finset.Icc (1 : ℤ) (h : ℤ)) (hcard : J.card ≤ 4) :
-    Filter.Tendsto (fun y : ℕ => Sg_q J (primorial y)) Filter.atTop (nhds (Sg_full J)) :=
-  ssr4_tendsto_Sg_primorial hJ hcard
 
 end FourthMomentZ

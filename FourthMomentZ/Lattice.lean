@@ -1,30 +1,32 @@
-import FourthMomentZ.Defs
-import Mathlib.Tactic
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Set.Card
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.LinearAlgebra.Dimension.OrzechProperty
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.Divisors
-import Mathlib.RingTheory.PrincipalIdealDomain
+module
+
+public import FourthMomentZ.Defs
+public import Mathlib.Tactic
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Set.Card
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.RingTheory.PrincipalIdealDomain
+
+@[expose] public section
 
 open scoped BigOperators Pointwise
 open MeasureTheory
 
 namespace FourthMomentZ
-
-/-! ## `lem_lattice` -/
 
 /-- Two points of a parallelepiped fundamental domain whose difference lies in
 the corresponding ℤ-span are equal (exact disjointness of the translates). -/
@@ -46,7 +48,6 @@ private lemma eq_of_mem_fundamentalDomain_of_sub_mem
     simpa using this
   exact sub_eq_zero.mp h4
 
--- \label{lem:lattice}
 theorem lem_lattice
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
     [MeasurableSpace V] [BorelSpace V]
@@ -237,7 +238,7 @@ theorem lem_lattice
             -- rearrange
             have : (g : V) - r₂ = (a : V) := by
               rw [hgr]; abel
-            -- from `(g:V) - r₂ = a` get `g = a + r₂`, hence `r₂ - r = g - (a + r)`
+            -- from `(g:V) - r₂ = a` get `r₂ - r = (a + r) - g`
             have h2 : (g : V) = (a : V) + r₂ := by
               rw [← this]; abel
             rw [h2]; abel
@@ -443,16 +444,16 @@ theorem lem_lattice
   exact (le_div_iff₀ hcovpos).mpr hcancel
 
 /-!
-Proof of `cor_box` (Corollary 3.2 of the paper, \label{cor:box}).
-The proof uses `lem_lattice`, which is proved above.
-The private helpers come first;
-`cor_box` itself follows them.
+Scratch proof of `cor_box` (Corollary \label{cor:box}, tex lines 289--304),
+assuming `lem_lattice` as a clearly marked placeholder below.
+The parent will replace the placeholder with the real proof of `lem_lattice`;
+`cor_box` itself is proved in full.
 -/
 
 
 
 
-/-! ## Private helpers for `cor_box` -/
+/-! ## Private helpers -/
 
 /-- A submodule of `ι → ℝ` containing all coordinate vectors is everything. -/
 private lemma mem_of_single_mem {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -546,7 +547,7 @@ private lemma edgeVec_neg {k : ℕ} (qvec : Fin k → ℕ) (j u v : Fin k) :
   ring
 
 /-- The family of projected edge vectors indexed by the edges of `T`
-(the orientation of an edge `e` is the representative `e.1.out` of the unordered pair). -/
+(orientation chosen by `Sym2.out`). -/
 private noncomputable def edgeFamily {k : ℕ} (qvec : Fin k → ℕ) (j : Fin k)
     (T : SimpleGraph (Fin k)) : T.edgeSet → ({i // i ≠ j} → ℝ) :=
   fun e => edgeVec qvec j e.1.out.1 e.1.out.2
@@ -612,8 +613,8 @@ private lemma walk_mem_span {k : ℕ} (qvec : Fin k → ℕ) (hq : ∀ i, qvec i
       ((Submodule.span ℝ _).smul_mem _ (edgeVec_mem_span_edgeFamily qvec j T h))
       ((Submodule.span ℝ _).smul_mem _ ih)
 
-/-- The homomorphism `b ↦ Σ_{i≠j} b_i d_i` from `ℤ^{k-1}` to `ZMod (d j)`.
-When it is surjective, as in the proof of `cor_box`, its kernel has index `d_j`. -/
+/-- The homomorphism `b ↦ Σ_{i≠j} b_i d_i` from `ℤ^{k-1}` to `ZMod (d j)`,
+whose kernel is the index-`d_j` sublattice. -/
 private def weightedZModHom {k : ℕ} (d : Fin k → ℕ) (j : Fin k) :
     ({i // i ≠ j} → ℤ) →+ ZMod (d j) where
   toFun a := ∑ i, (a i : ZMod (d j)) * (d i.1 : ZMod (d j))
@@ -638,8 +639,6 @@ private lemma prod_subtype_ne {k : ℕ} {j : Fin k} {β : Type*} [CommMonoid β]
     ∏ i : {t // t ≠ j}, g i.1 = ∏ i ∈ Finset.univ.erase j, g i :=
   (Finset.prod_subtype (Finset.univ.erase j)
     (fun x => by simp [Finset.mem_erase]) g).symm
-
-/-! ## `cor_box` -/
 
 -- \label{cor:box}
 theorem cor_box {k : ℕ} (hk : 2 ≤ k)
@@ -1266,17 +1265,15 @@ theorem cor_box {k : ℕ} (hk : 2 ≤ k)
         field_simp
 
 /-!
-Proof of `thm_fractions` (Theorem 1.4 of the paper, \label{thm:fractions}).
-The private helpers come first, then `thm_fractions`, then `thm_fractions_set_finite`.
+Scratch proof of `thm_fractions` (Theorem thm:fractions), signature identical
+to the statement in `FourthMomentZ/Lattice.lean`.
 
-Outline, as in the paper: map a counted pair `(a, q)` to
+Route (tex proof): map a counted pair `(a, q)` to
 `X i = q i * ∏ j ≠ i, a j ∈ U` with `|X i| ≤ B`; count the possible `X`
 by the Heath–Brown bound; bound the fibre by divisor counts
 `τ(|X_j|) ≪_δ B^δ`; absorb `(log 2B)^7` into `B^(ε/2)`.
 -/
 
-
-/-! ## Private helpers for `thm_fractions` -/
 
 
 /-- A fixed index different from `i`, used to bound `a i` by a divisor count. -/
@@ -1565,8 +1562,6 @@ private lemma log_pow_le {ε : ℝ} (hε : 0 < ε) :
         rw [hpow]
         field_simp [hδ.ne']
 
-/-! ## `thm_fractions` -/
-
 -- \label{thm:fractions}
 theorem thm_fractions (hHB : HeathBrownBound) :
     ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧
@@ -1840,29 +1835,5 @@ theorem thm_fractions (hHB : HeathBrownBound) :
     _ = (CHB * Clog * (2 * Cτ) ^ 4) * B ^ (1 + ε) := by
         rw [mul_pow, hpow1]
         linear_combination (CHB * Clog * (2 * Cτ) ^ 4) * hpow2
-
-
-/-- The set counted in `thm_fractions` is finite, for all real `nvec` and `Qvec`.
-So `Set.ncard` there is its number of elements, and not the value `0` that Lean
-gives to the cardinality of an infinite set. -/
-theorem thm_fractions_set_finite (nvec Qvec : Fin 4 → ℝ) :
-    {p : (Fin 4 → ℤ) × (Fin 4 → ℕ) |
-        (∀ i, 0 < |(p.1 i : ℝ)| ∧ |(p.1 i : ℝ)| ≤ nvec i) ∧
-        (∀ i, 1 ≤ p.2 i ∧ (p.2 i : ℝ) ≤ Qvec i) ∧
-        (∑ i : Fin 4, (p.1 i : ℚ) / (p.2 i : ℚ) = 0) ∧
-        (∀ i j : Fin 4, i ≠ j →
-          (p.1 i : ℚ) / (p.2 i : ℚ) + (p.1 j : ℚ) / (p.2 j : ℚ) ≠ 0)}.Finite := by
-  refine Set.Finite.subset
-    ((Set.Finite.pi (fun i : Fin 4 => Set.finite_Icc (-⌊nvec i⌋) ⌊nvec i⌋)).prod
-      (Set.Finite.pi (fun i : Fin 4 => Set.finite_Icc 0 ⌊Qvec i⌋₊))) ?_
-  rintro ⟨a, q⟩ ⟨ha, hq, -, -⟩
-  refine ⟨fun i _ => ?_, fun i _ => ?_⟩
-  · show -⌊nvec i⌋ ≤ a i ∧ a i ≤ ⌊nvec i⌋
-    obtain ⟨hlo, hhi⟩ := abs_le.mp (ha i).2
-    have h1 : ((-a i : ℤ) : ℝ) ≤ nvec i := by push_cast; linarith
-    have h2 : -a i ≤ ⌊nvec i⌋ := Int.le_floor.mpr h1
-    exact ⟨by omega, Int.le_floor.mpr hhi⟩
-  · show 0 ≤ q i ∧ q i ≤ ⌊Qvec i⌋₊
-    exact ⟨Nat.zero_le _, Nat.le_floor (hq i).2⟩
 
 end FourthMomentZ
